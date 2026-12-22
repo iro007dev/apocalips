@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/point_controle.gd" id="1_bpw2r"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="2_n5bqs"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="3_43l10"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="4_7grp1"]
+[ext_resource type="SpriteFrames" path="res://ressources_2d/effets/explosions/explosions_spriteframes.tres" id="5_5fs3j"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/bidon.png" id="6_irvlv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nkgms"]
+size = Vector2(70, 200)
+
+[node name="PointControle" type="Area2D" unique_id=1020762094]
+collision_layer = 2
+script = ExtResource("1_bpw2r")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1923099245]
+position = Vector2(0, -100)
+shape = SubResource("RectangleShape2D_nkgms")
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=58337110]
+modulate = Color(1, 0.55, 0.2, 0.6)
+texture_filter = 2
+material = ExtResource("2_n5bqs")
+position = Vector2(0, -58)
+scale = Vector2(3.4, 3.4)
+texture = ExtResource("3_43l10")
+script = ExtResource("4_7grp1")
+force = 0.6
+
+[node name="Flamme" type="AnimatedSprite2D" parent="." unique_id=1490731283]
+position = Vector2(0, -66)
+scale = Vector2(0.62, 0.62)
+sprite_frames = ExtResource("5_5fs3j")
+animation = &"feu"
+
+[node name="Image" type="Sprite2D" parent="." unique_id=1417247215]
+texture_filter = 1
+position = Vector2(0, -23)
+texture = ExtResource("6_irvlv")

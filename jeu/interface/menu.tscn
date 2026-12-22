@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/menu.gd" id="1_21727"]
+[ext_resource type="Script" path="res://jeu/scripts/fond.gd" id="2_dbfuw"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/fond_ruines_0.png" id="3_l56qn"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/fond_ruines_1.png" id="4_lbihr"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/fond_ruines_2.png" id="5_s1ha5"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/fond_ruines_3.png" id="6_vixmc"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/atlas_ruines.png" id="7_1vaax"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/soldat.tres" id="8_dxa0n"]
+[ext_resource type="Script" path="res://jeu/scripts/ambiance.gd" id="9_tndkk"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7m62x"]
+atlas = ExtResource("7_1vaax")
+region = Rect2(0, 128, 256, 64)
+
+[node name="Menu" type="Control" unique_id=1935822500]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_21727")
+
+[node name="Fond" type="CanvasLayer" parent="." unique_id=1723277180]
+layer = -10
+script = ExtResource("2_dbfuw")
+images = Array[Texture2D]([ExtResource("3_l56qn"), ExtResource("4_lbihr"), ExtResource("5_s1ha5"), ExtResource("6_vixmc")])
+vitesses = PackedFloat32Array(0.02, 0.07, 0.17, 0.34)
+
+[node name="Dessin" type="Control" parent="Fond" unique_id=983004322]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Sol" type="TextureRect" parent="." unique_id=1712785436]
+layout_mode = 0
+scale = Vector2(2, 2)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_7m62x")
+stretch_mode = 1
+
+[node name="Soldat" type="AnimatedSprite2D" parent="." unique_id=92730536]
+scale = Vector2(3, 3)
+sprite_frames = ExtResource("8_dxa0n")
+animation = &"course"
+centered = false
+offset = Vector2(-57, -128)
+
+[node name="Ambiance" type="CanvasLayer" parent="." unique_id=1925220785]
+layer = -1
+script = ExtResource("9_tndkk")

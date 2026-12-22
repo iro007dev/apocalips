@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/plateforme_mobile.gd" id="1_pq1m6"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/atlas_ruines.png" id="2_43a7k"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hv8sx"]
+size = Vector2(180, 20)
+
+[node name="PlateformeMobile" type="AnimatableBody2D" unique_id=935204776]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("1_pq1m6")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=2076093466]
+position = Vector2(0, 14)
+shape = SubResource("RectangleShape2D_hv8sx")
+one_way_collision = true
+
+[node name="Image0" type="Sprite2D" parent="." unique_id=526302315]
+texture_filter = 1
+position = Vector2(-60, 32)
+texture = ExtResource("2_43a7k")
+region_enabled = true
+region_rect = Rect2(0, 64, 60, 64)
+
+[node name="Image1" type="Sprite2D" parent="." unique_id=846729064]
+texture_filter = 1
+position = Vector2(0, 32)
+texture = ExtResource("2_43a7k")
+region_enabled = true
+region_rect = Rect2(66, 64, 60, 64)
+
+[node name="Image2" type="Sprite2D" parent="." unique_id=377331216]
+texture_filter = 1
+position = Vector2(60, 32)
+texture = ExtResource("2_43a7k")
+region_enabled = true
+region_rect = Rect2(132, 64, 60, 64)

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/script/projectile_balle.gd" id="1_7jimf"]
+[ext_resource type="PackedScene" path="res://scenes/effets/impact_fx.tscn" id="2_4w1f0"]
+[ext_resource type="SpriteFrames" path="res://ressources_2d/effets/projectiles/projectiles_spriteframes.tres" id="3_c8q7k"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1sotu"]
+size = Vector2(16, 6)
+
+[node name="ProjectileBalle" type="Area2D" unique_id=114759094]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_7jimf")
+scene_impact = ExtResource("2_4w1f0")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2036974840]
+shape = SubResource("RectangleShape2D_1sotu")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1806118755]
+sprite_frames = ExtResource("3_c8q7k")
+animation = &"standard"

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/panneau.gd" id="1_hglho"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/panneau_aide.png" id="2_05nc3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_f0vpu"]
+size = Vector2(130, 130)
+
+[node name="Panneau" type="Area2D" unique_id=1161324706]
+collision_layer = 2
+script = ExtResource("1_hglho")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1663191468]
+position = Vector2(0, -65)
+shape = SubResource("RectangleShape2D_f0vpu")
+
+[node name="Image" type="Sprite2D" parent="." unique_id=1064808337]
+texture_filter = 1
+position = Vector2(0, -35)
+texture = ExtResource("2_05nc3")

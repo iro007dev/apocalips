@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="SpriteFrames" path="res://ressources_2d/effets/explosions/explosions_spriteframes.tres" id="1_18prq"]
+[ext_resource type="Script" path="res://scenes/script/effet_ponctuel.gd" id="2_852sw"]
+
+[node name="ExplosionFX" type="AnimatedSprite2D" unique_id=1663281068]
+sprite_frames = ExtResource("1_18prq")
+animation = &"craftpix_bleue_cercle"
+script = ExtResource("2_852sw")
+animation_par_defaut = &"grenade"

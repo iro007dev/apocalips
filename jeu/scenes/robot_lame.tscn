@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ennemi.gd" id="1_5tkcw"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/robot_lame.tres" id="2_vpmxv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a4bbm"]
+size = Vector2(30, 62)
+
+[node name="RobotLame" type="CharacterBody2D" unique_id=572295736 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_5tkcw")
+vie = 6
+vitesse = 75.0
+vitesse_poursuite = 150.0
+degats = 22
+portee_attaque = 62.0
+delai_attaque = 1.2
+robot = true
+pieces = 3
+garde_max = 4
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=349110269]
+position = Vector2(0, -31)
+shape = SubResource("RectangleShape2D_a4bbm")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=1482838031]
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=1630310517]
+position = Vector2(-60, -128)
+sprite_frames = ExtResource("2_vpmxv")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1429778403]
+position = Vector2(30, -40)

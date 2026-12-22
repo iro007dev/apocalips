@@ -1,0 +1,53 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://jeu/images/apo/ferraille.png" id="1_deu3i"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u4hr8"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bgot8"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ghdmv"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b76gd"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_siv0b"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_coep5"]
+atlas = ExtResource("1_deu3i")
+region = Rect2(160, 0, 32, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u4hr8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bgot8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ghdmv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b76gd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_siv0b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_coep5")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 10.0
+}]

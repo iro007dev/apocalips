@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ennemi.gd" id="1_nki5d"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/zombie_femme.tres" id="2_rt2f7"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jovu0"]
+size = Vector2(26, 58)
+
+[node name="ZombieFemme" type="CharacterBody2D" unique_id=1208306804 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_nki5d")
+vitesse = 65.0
+vitesse_poursuite = 165.0
+degats = 12
+delai_attaque = 1.1
+hauteur = 58.0
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=582977308]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_jovu0")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=1100977650]
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=1092269424]
+position = Vector2(-48, -96)
+sprite_frames = ExtResource("2_rt2f7")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=2026494730]
+position = Vector2(20, -40)

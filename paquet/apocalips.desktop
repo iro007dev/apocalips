@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=APOCALIPS
+Comment=Le dernier soldat : jeu de plateforme post-apocalyptique
+Exec=apocalips
+Icon=apocalips
+Categories=Game;ActionGame;
+StartupWMClass=APOCALIPS
+Terminal=false

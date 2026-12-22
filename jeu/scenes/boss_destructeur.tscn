@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/boss_destructeur.gd" id="1_yaftj"]
+[ext_resource type="PackedScene" path="res://jeu/scenes/zombie_femme.tscn" id="2_vbr84"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/robot_destructeur.tres" id="3_5pq61"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p488u"]
+size = Vector2(56, 140)
+
+[node name="BossDestructeur" type="CharacterBody2D" unique_id=939584608 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_yaftj")
+scene_renfort = ExtResource("2_vbr84")
+vie = 110
+vitesse = 90.0
+degats = 14
+tireur = true
+image_du_coup = 5
+robot = true
+hauteur = 140.0
+pieces = 15
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=152562489]
+position = Vector2(0, -70)
+shape = SubResource("RectangleShape2D_p488u")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=1212970580]
+scale = Vector2(1.9, 1.9)
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=1253517878]
+position = Vector2(-62, -128)
+sprite_frames = ExtResource("3_5pq61")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=173939302]
+position = Vector2(44, -65)

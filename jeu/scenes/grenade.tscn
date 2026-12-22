@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/grenade.gd" id="1_sk5bh"]
+[ext_resource type="Texture2D" path="res://ressources_2d/effets/projectiles/sprites/grenade_sprite.png" id="2_mpkxu"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_woluj"]
+radius = 7.0
+
+[node name="Grenade" type="CharacterBody2D" unique_id=1370874137]
+collision_layer = 0
+collision_mask = 28
+script = ExtResource("1_sk5bh")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=373204137]
+shape = SubResource("CircleShape2D_woluj")
+
+[node name="Image" type="Sprite2D" parent="." unique_id=153379508]
+texture_filter = 1
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("2_mpkxu")

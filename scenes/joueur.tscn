@@ -1,0 +1,37 @@
+[gd_scene format=4 uid="uid://c7525tdyv1jr3"]
+
+[ext_resource type="Script" uid="uid://dxsc8l0vffum7" path="res://scenes/script/joueur.gd" id="1_uj1k6"]
+[ext_resource type="Texture2D" uid="uid://bypohtcxca02t" path="res://ressources_2d/joueur/soldat/Soldier_1/Attack.png" id="2_2y66e"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_yx2qe"]
+radius = 14.5
+height = 91.77358
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ivebw"]
+atlas = ExtResource("2_2y66e")
+region = Rect2(0, 0, 128, 128)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_yx2qe"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ivebw")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[node name="CharacterBody2D" type="CharacterBody2D" unique_id=166179453]
+script = ExtResource("1_uj1k6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=737084566]
+position = Vector2(5, -93)
+scale = Vector2(2, 2.0703125)
+shape = SubResource("CapsuleShape2D_yx2qe")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=177110041]
+position = Vector2(22, -133)
+scale = Vector2(2, 2.0703125)
+sprite_frames = SubResource("SpriteFrames_yx2qe")
+animation = &"idle"

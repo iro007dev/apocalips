@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/coffre.gd" id="1_gyo8u"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/coffre_ouvert.png" id="2_h8t0k"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="3_64t2o"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="4_gbkrb"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="5_olqky"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/coffre_ferme.png" id="6_0hys8"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yk810"]
+size = Vector2(70, 60)
+
+[node name="Coffre" type="Area2D" unique_id=192712999]
+collision_layer = 2
+script = ExtResource("1_gyo8u")
+image_ouvert = ExtResource("2_h8t0k")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1483511586]
+position = Vector2(0, -30)
+shape = SubResource("RectangleShape2D_yk810")
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=2032682979]
+modulate = Color(1, 0.75, 0.3, 0.4)
+texture_filter = 2
+material = ExtResource("3_64t2o")
+position = Vector2(0, -36)
+scale = Vector2(2.2, 2.2)
+texture = ExtResource("4_gbkrb")
+script = ExtResource("5_olqky")
+vacille = false
+force = 0.4
+
+[node name="Image" type="Sprite2D" parent="." unique_id=1419097958]
+texture_filter = 1
+position = Vector2(0, -41)
+texture = ExtResource("6_0hys8")

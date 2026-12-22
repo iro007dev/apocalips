@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ramassable.gd" id="1_vsu71"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/trousse.png" id="2_85ses"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rqdkc"]
+radius = 24.0
+
+[node name="Coeur" type="Area2D" unique_id=1463869911]
+collision_layer = 2
+script = ExtResource("1_vsu71")
+genre = 2
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=452292767]
+shape = SubResource("CircleShape2D_rqdkc")
+
+[node name="Image" type="Sprite2D" parent="." unique_id=496569460]
+texture_filter = 1
+texture = ExtResource("2_85ses")

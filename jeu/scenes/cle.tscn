@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ramassable.gd" id="1_xo4mo"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="2_p38f6"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="3_ycy7b"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="4_kdnqt"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/carte.png" id="5_fyait"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rqdkc"]
+radius = 24.0
+
+[node name="Cle" type="Area2D" unique_id=1610387045]
+collision_layer = 2
+script = ExtResource("1_xo4mo")
+genre = 4
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=384037131]
+shape = SubResource("CircleShape2D_rqdkc")
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=605466054]
+modulate = Color(1, 0.8, 0.35, 0.6)
+texture_filter = 2
+material = ExtResource("2_p38f6")
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_ycy7b")
+script = ExtResource("4_kdnqt")
+vacille = false
+force = 0.6
+
+[node name="Image" type="Sprite2D" parent="." unique_id=1209554841]
+texture_filter = 1
+texture = ExtResource("5_fyait")

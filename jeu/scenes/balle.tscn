@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/projectile.gd" id="1_ymh2i"]
+[ext_resource type="Texture2D" path="res://ressources_2d/effets/projectiles/sprites/balle_fusil_sprite.png" id="2_puay3"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="3_io1ih"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="4_oej0x"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="5_d82jb"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ecgyq"]
+size = Vector2(18, 6)
+
+[node name="Balle" type="Area2D" unique_id=861704995]
+z_index = 3
+collision_layer = 0
+collision_mask = 12
+script = ExtResource("1_ymh2i")
+duree = 0.75
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=541613097]
+shape = SubResource("RectangleShape2D_ecgyq")
+
+[node name="Image" type="Sprite2D" parent="." unique_id=740567904]
+texture_filter = 1
+texture = ExtResource("2_puay3")
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=283018786]
+modulate = Color(1, 0.7, 0.3, 0.8)
+texture_filter = 2
+material = ExtResource("3_io1ih")
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("4_oej0x")
+script = ExtResource("5_d82jb")
+vacille = false
+force = 0.8

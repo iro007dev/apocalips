@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/declencheur_boss.gd" id="1_asqta"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hv5tn"]
+size = Vector2(40, 900)
+
+[node name="DeclencheurBoss" type="Area2D" unique_id=1418307014]
+collision_layer = 2
+script = ExtResource("1_asqta")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1385659132]
+position = Vector2(0, -400)
+shape = SubResource("RectangleShape2D_hv5tn")

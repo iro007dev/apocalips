@@ -1,0 +1,9 @@
+.godot/
+export/
+*.translation
+*.tmp
+paquet/*.pkg.tar.zst
+paquet/*.deb
+paquet/pkg/
+paquet/src/
+*.keystore

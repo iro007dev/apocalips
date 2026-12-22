@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#120d0a">
+<title>Jouer à APOCALIPS</title>
+<style>
+html,body{margin:0;height:100%;background:#120d0a;overflow:hidden;touch-action:none;color:#e8d6b4;font:16px/1.5 system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+canvas{display:block;outline:0}
+#attente{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:min(22px,3vh);background:#120d0a;text-align:center;padding:20px}
+#attente img{width:min(78vw,620px,90vh);height:auto}
+#barre{width:min(60vw,320px);height:12px;border:2px solid #7a4a22;background:#1d140e}
+#barre i{display:block;height:100%;width:0;background:#f5a842}
+#tourner{display:none;position:fixed;inset:auto 0 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:#d9601f;color:#160c07;font-weight:700;text-align:center;pointer-events:none}
+@media(orientation:portrait) and (pointer:coarse){#tourner{display:block}}
+</style>
+$GODOT_HEAD_INCLUDE
+</head>
+<body>
+<canvas id="canvas">Ton navigateur ne peut pas afficher le jeu.</canvas>
+<div id="attente"><img src="$GODOT_SPLASH" alt="APOCALIPS, le dernier soldat"><div id="barre"><i></i></div><div id="etat">Chargement du jeu...</div></div>
+<div id="tourner">Tourne ton téléphone pour mieux jouer</div>
+<script src="$GODOT_URL"></script>
+<script>
+{
+const config = $GODOT_CONFIG, manque = Engine.getMissingFeatures({threads: $GODOT_THREADS_ENABLED});
+const attente = document.getElementById('attente'), etat = document.getElementById('etat'), barre = document.querySelector('#barre i');
+const rate = t => { etat.textContent = t; };
+if (manque.length) rate("Ce navigateur est trop ancien pour le jeu. Mets-le à jour, ou essaie Safari, Chrome ou Firefox.");
+else new Engine(config).startGame({onProgress: (fait, total) => { if (total > 0) barre.style.width = Math.min(100, fait / total * 100) + '%'; }})
+  .then(() => attente.remove(), e => { console.error(e); rate("Le jeu n'a pas pu démarrer. Recharge la page pour réessayer."); });
+}
+</script>
+</body>
+</html>

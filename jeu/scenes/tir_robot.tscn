@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/projectile.gd" id="1_v6a8w"]
+[ext_resource type="Texture2D" path="res://ressources_2d/ennemis/robots/Infantryman/Charge_1.png" id="2_t6b7g"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="3_u176i"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="4_hi6em"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="5_0uwfd"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pxlv8"]
+size = Vector2(16, 8)
+
+[node name="TirRobot" type="Area2D" unique_id=2050930649]
+z_index = 3
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("1_v6a8w")
+vitesse = 330.0
+duree = 2.4
+impact = &"electrique"
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1367267336]
+shape = SubResource("RectangleShape2D_pxlv8")
+
+[node name="Image" type="Sprite2D" parent="." unique_id=629216158]
+texture_filter = 1
+scale = Vector2(1.7, 1.7)
+texture = ExtResource("2_t6b7g")
+region_enabled = true
+region_rect = Rect2(7, 11, 16, 11)
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=1904255444]
+modulate = Color(0.3, 0.9, 1, 0.8)
+texture_filter = 2
+material = ExtResource("3_u176i")
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("4_hi6em")
+script = ExtResource("5_0uwfd")
+vacille = false
+force = 0.8

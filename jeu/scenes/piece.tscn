@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ramassable.gd" id="1_cix77"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/piece.tres" id="2_hodio"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rqdkc"]
+radius = 24.0
+
+[node name="Piece" type="Area2D" unique_id=1839386237]
+collision_layer = 2
+script = ExtResource("1_cix77")
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=863748592]
+shape = SubResource("CircleShape2D_rqdkc")
+
+[node name="Image" type="AnimatedSprite2D" parent="." unique_id=1870852030]
+sprite_frames = ExtResource("2_hodio")

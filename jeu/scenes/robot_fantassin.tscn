@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ennemi.gd" id="1_ssnmf"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/robot_fantassin.tres" id="2_pyiww"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l0od5"]
+size = Vector2(26, 66)
+
+[node name="RobotFantassin" type="CharacterBody2D" unique_id=247966069 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_ssnmf")
+vie = 5
+vitesse_poursuite = 80.0
+degats = 10
+portee_vue = 430.0
+portee_attaque = 370.0
+tireur = true
+delai_attaque = 1.4
+image_du_coup = 9
+robot = true
+hauteur = 66.0
+pieces = 2
+rafale = 2
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1472313850]
+position = Vector2(0, -33)
+shape = SubResource("RectangleShape2D_l0od5")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=1175637908]
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=364672320]
+position = Vector2(-60, -128)
+sprite_frames = ExtResource("2_pyiww")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=34195209]
+position = Vector2(34, -51)

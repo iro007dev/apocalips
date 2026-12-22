@@ -1,0 +1,19 @@
+# Paquet Arch / CachyOS d'APOCALIPS.
+# D'abord ./exporter.sh Linux, puis dans ce dossier : makepkg -f
+# Installer : sudo pacman -U apocalips-*.pkg.tar.zst      Enlever : sudo pacman -R apocalips
+pkgname=apocalips
+pkgver=1.9
+pkgrel=1
+pkgdesc="Le dernier soldat : jeu de plateforme 2D post-apocalyptique"
+arch=('x86_64')
+license=('custom')
+depends=('glibc' 'libgl' 'fontconfig')
+options=('!strip' '!debug')  # le jeu est ajouté à la fin du programme : strip l'effacerait
+
+package() {
+  install -Dm755 "$startdir/../export/Apocalips.x86_64" "$pkgdir/usr/lib/apocalips/apocalips"
+  install -d "$pkgdir/usr/bin"
+  ln -s /usr/lib/apocalips/apocalips "$pkgdir/usr/bin/apocalips"
+  install -Dm644 "$startdir/apocalips.desktop" "$pkgdir/usr/share/applications/apocalips.desktop"
+  install -Dm644 "$startdir/../jeu/images/icone.png" "$pkgdir/usr/share/icons/hicolor/192x192/apps/apocalips.png"
+}

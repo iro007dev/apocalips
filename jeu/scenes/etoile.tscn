@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/ramassable.gd" id="1_aclmw"]
+[ext_resource type="Material" path="res://jeu/images/additif.tres" id="2_vp0g3"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/lueur.png" id="3_h67o8"]
+[ext_resource type="Script" path="res://jeu/scripts/lueur.gd" id="4_18p8j"]
+[ext_resource type="Texture2D" path="res://jeu/images/apo/plaque_identite.png" id="5_taqdp"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rqdkc"]
+radius = 24.0
+
+[node name="Etoile" type="Area2D" unique_id=164602651]
+collision_layer = 2
+script = ExtResource("1_aclmw")
+genre = 1
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=601186843]
+shape = SubResource("CircleShape2D_rqdkc")
+
+[node name="Lueur" type="Sprite2D" parent="." unique_id=1061284986]
+modulate = Color(1, 0.8, 0.35, 0.6)
+texture_filter = 2
+material = ExtResource("2_vp0g3")
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_h67o8")
+script = ExtResource("4_18p8j")
+vacille = false
+force = 0.6
+
+[node name="Image" type="Sprite2D" parent="." unique_id=548842989]
+texture_filter = 1
+texture = ExtResource("5_taqdp")
