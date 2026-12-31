@@ -33,6 +33,7 @@ var _eclat: ColorRect
 var _noir: ColorRect
 var _bandes: Array[ColorRect] = []
 var _aide: Label
+var _battement: Tween
 var _cam := {}
 var _depuis := 0.0           ## temps écoulé depuis le début du plan
 var _pan := 0.0
@@ -98,7 +99,11 @@ func _charger() -> void:
 	if OS.has_feature("web"):  # un navigateur ne joue aucun son avant le premier geste
 		_attend_clic = true
 		_aide.text = "Touche l'écran ou clique pour commencer"
-		_aide.modulate.a = 0.9
+		_aide.add_theme_font_size_override("font_size", 34)
+		var a := _aide.create_tween().set_loops()
+		a.tween_property(_aide, "modulate:a", 1.0, 0.9)
+		a.tween_property(_aide, "modulate:a", 0.35, 0.9)
+		_battement = a
 		return
 	_lancer()
 
@@ -106,6 +111,10 @@ func _charger() -> void:
 func _lancer() -> void:
 	_attend_clic = false
 	_lancee = true
+	if _battement:
+		_battement.kill()
+		_aide.add_theme_font_size_override("font_size", 18)
+		_aide.reset_size()
 	Sons.musique("ouverture")
 	_aide.text = "Touche l'écran pour passer" if Partie.tactile else "Une touche pour passer"
 	_aide.modulate.a = 0.0
@@ -172,6 +181,9 @@ func _cadrer_calque() -> void:
 	_bandes[0].size = Vector2(size.x, h)
 	_bandes[1].size = Vector2(size.x, h + 1.0)
 	_bandes[1].position.y = size.y - h
+	if _attend_clic:
+		_aide.position = (size - _aide.size) * 0.5
+		return
 	_aide.position = Vector2(size.x - _aide.size.x - 40.0, size.y - h * 0.5 - _aide.size.y * 0.5)
 
 
