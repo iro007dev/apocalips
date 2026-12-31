@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://b8v87ep5n2nv0"
-path="res://.godot/imported/tir.wav-189d1694fdee40d20454c3f72e9af330.sample"
+uid="uid://bwdy6mndx85ey"
+path="res://.godot/imported/tir_robot_2.wav-eae403394fa1774ae987ce682fbd684c.sample"
 
 [deps]
 
-source_file="res://jeu/sons/tir.wav"
-dest_files=["res://.godot/imported/tir.wav-189d1694fdee40d20454c3f72e9af330.sample"]
+source_file="res://jeu/sons/tir_robot_2.wav"
+dest_files=["res://.godot/imported/tir_robot_2.wav-eae403394fa1774ae987ce682fbd684c.sample"]
 
 [params]
 

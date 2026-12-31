@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dd1ii5sc5i75k"
-path="res://.godot/imported/zombie.wav-a191376a7a0a9619a4adfb009363949e.sample"
+uid="uid://bevsoxcuynlwy"
+path="res://.godot/imported/tir_3.wav-a2d81894f63a960ac5ab3f309b6fdd8c.sample"
 
 [deps]
 
-source_file="res://jeu/sons/zombie.wav"
-dest_files=["res://.godot/imported/zombie.wav-a191376a7a0a9619a4adfb009363949e.sample"]
+source_file="res://jeu/sons/tir_3.wav"
+dest_files=["res://.godot/imported/tir_3.wav-a2d81894f63a960ac5ab3f309b6fdd8c.sample"]
 
 [params]
 
