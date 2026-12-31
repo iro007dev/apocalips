@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://pb6arutwe46j"
-path="res://.godot/imported/pompe.wav-cef2e662244e6f18d05e89367ef0b60a.sample"
+uid="uid://cboocjaa7tl6t"
+path="res://.godot/imported/piece_1.wav-e15e706733e3ff13e02be7c02029d083.sample"
 
 [deps]
 
-source_file="res://jeu/sons/pompe.wav"
-dest_files=["res://.godot/imported/pompe.wav-cef2e662244e6f18d05e89367ef0b60a.sample"]
+source_file="res://jeu/sons/piece_1.wav"
+dest_files=["res://.godot/imported/piece_1.wav-e15e706733e3ff13e02be7c02029d083.sample"]
 
 [params]
 
