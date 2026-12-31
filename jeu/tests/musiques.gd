@@ -4,7 +4,7 @@ extends Node
 
 func _ready() -> void:
 	var rates := 0
-	for nom in ["menu", "desert", "nuit", "boss"]:
+	for nom in ["menu", "desert", "nuit", "hiver", "boss", "faucheur", "histoire", "cratere", "mere"]:
 		Sons.musique(nom)
 		await get_tree().create_timer(1.2).timeout
 		var l: AudioStreamPlayer = Sons._musique

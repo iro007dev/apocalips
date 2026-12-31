@@ -2,7 +2,7 @@
 # D'abord ./exporter.sh Linux, puis dans ce dossier : makepkg -f
 # Installer : sudo pacman -U apocalips-*.pkg.tar.zst      Enlever : sudo pacman -R apocalips
 pkgname=apocalips
-pkgver=1.9
+pkgver=3.1.0
 pkgrel=1
 pkgdesc="Le dernier soldat : jeu de plateforme 2D post-apocalyptique"
 arch=('x86_64')

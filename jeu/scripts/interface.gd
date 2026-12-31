@@ -54,7 +54,7 @@ static func reglage(nom: String, valeur: float, change: Callable) -> HBoxContain
 		change.call(v)
 		Sons.appliquer_volumes())
 	s.drag_ended.connect(func(_c):
-		Sons.jouer("piece", 0.0)
+		Sons.jouer("clic", 0.0)
 		Partie.sauvegarder())
 	h.add_child(s)
 	return h

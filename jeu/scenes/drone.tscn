@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/drone.gd" id="1_g8j7b"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/drone.tres" id="2_gxqul"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jvepa"]
+size = Vector2(40, 32)
+
+[node name="Drone" type="CharacterBody2D" unique_id=1593457807 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_g8j7b")
+vie = 4
+vitesse = 60.0
+vitesse_poursuite = 170.0
+degats = 12
+portee_vue = 560.0
+portee_attaque = 440.0
+delai_attaque = 1.7
+robot = true
+hauteur = 32.0
+pieces = 3
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=99786321]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_jvepa")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=224562870]
+scale = Vector2(1.15, 1.15)
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=406644790]
+position = Vector2(-32, -50)
+sprite_frames = ExtResource("2_gxqul")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1938092537]
+position = Vector2(16, -14)

@@ -14,7 +14,7 @@ func prendre_degats(n: int, _origine := Vector2.INF) -> void:
 	$Image.modulate = Color(1.8, 1.4, 1.2)
 	create_tween().tween_property($Image, "modulate", Color.WHITE, 0.15)
 	if vie > 0:
-		Sons.jouer("impact")
+		Sons.jouer("impact_metal" if explosif else "impact_bois")
 		return
 	set_deferred("collision_layer", 0)
 	var centre := global_position + Vector2(0, -28)
@@ -24,6 +24,7 @@ func prendre_degats(n: int, _origine := Vector2.INF) -> void:
 		Partie.niveau.exploser(centre, 140.0, 7, true)
 	else:
 		Sons.jouer("casse")
+		Partie.niveau.particules.jeter(centre, &"bois", 12)
 		Partie.niveau.effet_explosion(centre, &"petite", 1.6)
 		if contenu:
 			var o: Node2D = contenu.instantiate()

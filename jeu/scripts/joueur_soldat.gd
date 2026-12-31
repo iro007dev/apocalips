@@ -10,6 +10,7 @@ signal fureur_changee
 
 var BALLE: PackedScene = load("res://jeu/scenes/balle.tscn")
 var GRENADE: PackedScene = load("res://jeu/scenes/grenade.tscn")
+const FOULEE := 82.0  ## pixels entre deux pas
 const BALAYAGE := preload("res://jeu/scripts/balayage.gd")
 const DUREE_SALTO := 0.4
 const COUCHE_TRAVERSABLE := 5
@@ -38,6 +39,15 @@ var invulnerable := 0.0
 var sur_echelle := false
 var derniere_position_sure := Vector2.ZERO
 
+# Réglés par l'atelier
+var chargeur_max := Armes.CHARGEUR
+var duree_recharge := Armes.RECHARGE
+var munitions_max := [0, Armes.LISTE[1].max, Armes.LISTE[2].max]
+var plombs := 0
+var degats_plasma := 0
+var degats_lame := 0
+var rayon_grenade := 1.0
+
 var arme := 0
 var chargeur := Armes.CHARGEUR
 var munitions := [0, 0, 0]
@@ -61,6 +71,7 @@ var _etire := Vector2.ONE  ## écrasement / étirement du dessin
 var _salto := 0.0
 var _pose_sol := 0.0
 var _au_sol := true
+var _foulee := 0.0  ## distance parcourue depuis le dernier bruit de pas
 var _coyote := 0.0
 var _tampon_saut := 0.0
 var _double_saut := true
@@ -71,8 +82,11 @@ var _recul := 0.0
 var _traverse := 0.0
 var _souris_tir := false
 var _feu_tenu := false   ## tir maintenu : le regard est verrouillé
+var _pas := -1
 var _recule := false     ## marche à reculons en tirant
 var _regard_roulade := 0.0  ## regard à reprendre après une roulade en arrière
+
+var tech: Techniques     ## coup montant, plongeon, fente, exécution, contre, harpon, Déluge
 
 @onready var visuel: Node2D = $Visuel
 @onready var anim: AnimatedSprite2D = $Visuel/Anim
@@ -93,6 +107,10 @@ func _ready() -> void:
 	_aura.scale = Vector2.ONE * 1.5
 	_aura.show_behind_parent = true
 	add_child(_aura)
+	tech = Techniques.new()
+	tech.name = "Techniques"
+	tech.j = self
+	add_child(tech)
 
 
 ## Appelé par le niveau : donne les armes prévues à ce stade du jeu.
@@ -130,13 +148,20 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	if tech.avancer(delta):  # une technique dirige le soldat
+		tech.maintenir(delta)
+		return
+
 	# Ces trois-là marchent même en pleine esquive.
 	if Input.is_action_just_pressed("arme"):
 		changer_arme(1)
 	if Input.is_action_just_pressed("recharger"):
 		_recharger()
 	if Input.is_action_just_pressed("fureur"):
-		declencher_fureur()
+		if en_fureur > 0.0:
+			tech.deluge()
+		else:
+			declencher_fureur()
 	if _esquive > 0.0:
 		_rouler(delta)
 		return
@@ -221,9 +246,14 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("grenade"):
 		_lancer_grenade()
 	if Input.is_action_just_pressed("frappe"):
-		_frapper()
+		_frapper(vertical)
 	elif _pose_frappe > 0.0:
 		_renvoyer_tirs()
+	tech.maintenir(delta)
+	if Input.is_action_just_pressed("harpon"):
+		tech.harponner(vertical)
+	if tech.etat != &"":
+		return
 	if Input.is_action_just_pressed("esquive") and _attente_esquive <= 0.0 and (is_on_floor() or _esquive_air):
 		_commencer_esquive(direction)
 
@@ -232,6 +262,7 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not _au_sol and not sur_echelle:
 		_atterrir(chute)
 	_au_sol = is_on_floor()
+	_bruit_de_pas(delta)
 	_pietiner(chute)
 	_verifier_dangers()
 	_faire_salto(delta)
@@ -264,7 +295,7 @@ func _minuteries(delta: float) -> void:
 	if _recharge > 0.0:
 		_recharge -= delta
 		if _recharge <= 0.0:
-			chargeur = Armes.CHARGEUR
+			chargeur = chargeur_max
 			arme_changee.emit()
 	if en_fureur > 0.0:
 		en_fureur -= delta
@@ -314,27 +345,29 @@ func _tirer() -> void:
 	_attente_tir = a.cadence * (0.6 if furieux else 1.0)
 	_pose_tir = 0.3
 	var vise := _viser()
-	for i in a.balles:
+	var balles: int = a.balles + (plombs if arme == 1 else 0)
+	for i in balles:
 		var b := BALLE.instantiate()
 		var ecart: float = randf_range(-1, 1) * a.dispersion
-		if a.balles > 1:
-			ecart = lerpf(-1.0, 1.0, i / (a.balles - 1.0)) * a.dispersion + randf_range(-0.03, 0.03)
+		if balles > 1:
+			ecart = lerpf(-1.0, 1.0, i / (balles - 1.0)) * a.dispersion + randf_range(-0.03, 0.03)
 		b.direction = vise.rotated(ecart)
 		b.position = bouche.global_position
 		b.vitesse = a.vitesse * randf_range(0.93, 1.05)
 		b.duree = a.duree
-		b.degats = a.degats * (2 if furieux else 1)
+		b.degats = (a.degats + (degats_plasma if arme == 2 else 0)) * (2 if furieux else 1)
 		b.genre = a.genre
-		b.recul = a.recul / (3.0 if a.balles > 1 else 1.0)
+		b.recul = a.recul / (3.0 if balles > 1 else 1.0)
 		b.perce = a.perce
 		b.scale = Vector2.ONE * a.taille
 		if arme == 2 or furieux:
 			b.modulate = a.couleur if arme == 2 else Color(1.0, 0.45, 0.3)
 		get_parent().add_child(b)
+	Partie.niveau.particules.jeter(global_position + Vector2(regard * 12.0, -40), &"douille", 1, -regard)
 	eclat.visible = true
 	eclat.frame = 0
 	eclat.play([&"jaune", &"lourd", &"bleu"][arme])
-	Sons.jouer(a.son, 0.1)
+	Sons.jouer(a.son, 0.04)
 	Partie.niveau.flash(bouche.global_position, a.couleur, 0.9 if arme == 0 else 1.8, 0.07 if arme == 0 else 0.12)
 	if a.secousse > 0.0:
 		Partie.niveau.secouer(a.secousse)
@@ -368,15 +401,15 @@ func _viser() -> Vector2:
 
 
 func _recharger() -> void:
-	if arme != 0 or _recharge > 0.0 or chargeur >= Armes.CHARGEUR:
+	if arme != 0 or _recharge > 0.0 or chargeur >= chargeur_max:
 		return
-	_recharge = Armes.RECHARGE
+	_recharge = duree_recharge
 	Sons.jouer("recharge", 0.03)
 	arme_changee.emit()
 
 
 func recharge_en_cours() -> float:
-	return clampf(1.0 - _recharge / Armes.RECHARGE, 0.0, 1.0) if _recharge > 0.0 else -1.0
+	return clampf(1.0 - _recharge / duree_recharge, 0.0, 1.0) if _recharge > 0.0 else -1.0
 
 
 ## Passe à l'arme suivante (ou précédente) qui a encore des munitions.
@@ -401,8 +434,8 @@ func _choisir(i: int) -> void:
 func ajouter_munitions() -> bool:
 	var pris := false
 	for i in range(1, Armes.LISTE.size()):
-		if disponibles[i] and munitions[i] < Armes.LISTE[i].max:
-			munitions[i] = mini(munitions[i] + (6 if i == 1 else 3), Armes.LISTE[i].max)
+		if disponibles[i] and munitions[i] < munitions_max[i]:
+			munitions[i] = mini(munitions[i] + (6 if i == 1 else 3), munitions_max[i])
 			pris = true
 	if pris:
 		arme_changee.emit()
@@ -410,8 +443,10 @@ func ajouter_munitions() -> bool:
 
 
 # --- Baïonnette ---------------------------------------------------------------------
-func _frapper() -> void:
-	if _attente_frappe > 0.0 or sur_echelle or _pose_grenade > 0.0 or _esquive > 0.0:
+func _frapper(vertical := 0.0) -> void:
+	if sur_echelle or _pose_grenade > 0.0 or _esquive > 0.0:
+		return
+	if tech.frapper(vertical) or _attente_frappe > 0.0:
 		return
 	_coup = (_coup + 1) % 3 if _suite_coup > 0.0 else 0
 	var final := _coup == 2
@@ -444,12 +479,14 @@ func _frapper() -> void:
 		vus.append(c)
 		if c is Ennemi and c.vivant:
 			touche = true
-			c.prendre_degats((4 if final else 2) * (2 if en_fureur > 0.0 else 1), global_position, &"lame", 430.0 if final else 190.0)
+			c.prendre_degats(((4 if final else 2) + degats_lame) * (2 if en_fureur > 0.0 else 1), global_position, &"lame", 430.0 if final else 190.0)
 		elif c.has_method("prendre_degats") and not c.get("explosif"):
 			touche = true
-			c.prendre_degats(2, global_position)
+			c.prendre_degats(2 + degats_lame, global_position)
 	touche = _renvoyer_tirs() or touche
 	if touche:
+		if not is_on_floor():  # frapper en l'air y maintient le soldat
+			velocity.y = minf(velocity.y, -150.0)
 		Partie.ralentir(0.05, 0.09 if final else 0.045)
 		Partie.niveau.secouer(5.0 if final else 2.5)
 
@@ -492,6 +529,9 @@ func _commencer_esquive(direction: float) -> void:
 
 
 func _rouler(delta: float) -> void:
+	if Input.is_action_just_pressed("frappe"):
+		tech.fendre()
+		return
 	_esquive -= delta
 	velocity = Vector2(_sens_esquive * vitesse_esquive, velocity.y + gravite * delta if is_on_floor() else 0.0)
 	set_collision_mask_value(COUCHE_TRAVERSABLE, true)
@@ -544,12 +584,25 @@ func _faire_salto(delta: float) -> void:
 
 
 ## Plus la chute est haute, plus le soldat s'écrase en se posant.
+func _bruit_de_pas(delta: float) -> void:
+	var allure := absf(velocity.x)
+	if not _au_sol or sur_echelle or allure < 40.0 or allure > vitesse * 1.3:
+		return
+	_foulee += allure * delta
+	if _foulee >= FOULEE:
+		_foulee = 0.0
+		Sons.jouer("pas", 0.06)
+
+
 func _atterrir(chute: float) -> void:
 	var choc := clampf(chute / 900.0, 0.0, 1.0)
 	if choc < 0.2:
 		return
+	Sons.jouer("atterrir", 0.05, lerpf(-9.0, 1.0, choc))
+	_foulee = 0.0
 	_etire = Vector2(1.0 + 0.32 * choc, 1.0 - 0.3 * choc)
 	_pose_sol = 0.1 + 0.12 * choc
+	Partie.niveau.particules.jeter(global_position + Vector2(0, -3), &"neige" if Partie.niveau.enneige else &"poussiere", int(10 * choc), 0.0, 1.6)
 	if choc > 0.5:
 		for cote in [-1.0, 1.0]:
 			Partie.niveau.effet_impact(global_position + Vector2(cote * 16.0, -6), &"poussiere")
@@ -565,7 +618,7 @@ func gagner_fureur(n: float) -> void:
 	fureur = minf(fureur + n, 100.0)
 	fureur_changee.emit()
 	if avant < 100.0 and fureur >= 100.0:
-		Sons.jouer("etoile", 0.0)
+		Sons.jouer("fureur_prete", 0.0)
 
 
 func declencher_fureur() -> void:
@@ -573,7 +626,7 @@ func declencher_fureur() -> void:
 		return
 	en_fureur = duree_fureur
 	_recharge = 0.0
-	chargeur = Armes.CHARGEUR
+	chargeur = chargeur_max
 	soigner(20)
 	Sons.jouer("fureur", 0.0)
 	var niveau := Partie.niveau
@@ -597,6 +650,7 @@ func _lancer_grenade() -> void:
 	_pose_grenade = 0.35
 	var g := GRENADE.instantiate()
 	g.position = global_position + Vector2(18 * regard, -52)
+	g.rayon *= rayon_grenade
 	g.velocity = Vector2(360 * regard + velocity.x * 0.4, -400)
 	get_parent().add_child(g)
 	Sons.jouer("grenade")
@@ -634,10 +688,16 @@ func _verifier_dangers() -> void:
 func prendre_degats(degats: int, origine := Vector2.INF) -> void:
 	if not actif:
 		return
+	if tech.intouchable() and origine != Vector2.INF:
+		return
+	if invulnerable <= 0.0 and _esquive <= 0.0 and tech.contrer(origine):
+		return
 	if _esquive > 0.0 and origine != Vector2.INF:
 		if not _parfaite:  # esquivé au dernier moment : court ralenti et bonus de fureur
 			_parfaite = true
 			gagner_fureur(15.0)
+			_attente_esquive = 0.0
+			Partie.niveau.noter_style(&"esquive", 26.0)
 			Partie.ralentir(0.3, 0.3)
 			Partie.niveau.texte(global_position + Vector2(0, -78), "ESQUIVE PARFAITE", Color(0.6, 0.95, 1.0), 16)
 		return
@@ -645,11 +705,13 @@ func prendre_degats(degats: int, origine := Vector2.INF) -> void:
 		return
 	vie = maxi(vie - maxi(roundi(degats * Partie.niveau.difficulte.degats), 1), 0)
 	invulnerable = 1.0
+	tech.annuler()
 	vie_changee.emit(vie)
 	_esquive = 0.0
 	_salto = 0.0
 	_tourner(0.0)
 	Partie.niveau.casser_combo()
+	Partie.niveau.style *= 0.45
 	Partie.niveau.secouer(6.0)
 	if origine != Vector2.INF:
 		_recul = 0.18
@@ -679,7 +741,7 @@ func reapparaitre(ou: Vector2) -> void:
 	grenades = maxi(grenades, 3)
 	invulnerable = 2.0
 	_recharge = 0.0
-	chargeur = Armes.CHARGEUR
+	chargeur = chargeur_max
 	for i in range(1, Armes.LISTE.size()):  # un minimum pour repartir
 		if disponibles[i]:
 			munitions[i] = maxi(munitions[i], 3)
@@ -740,6 +802,9 @@ func _animer(direction: float, vertical: float) -> void:
 		_jouer_anim(&"recul_tir")
 	elif absf(velocity.x) > 40.0:
 		_jouer_anim(&"course")
+		if anim.frame != _pas and anim.frame % 4 == 1:  # poussière ou neige sous les pas
+			Partie.niveau.particules.jeter(global_position + Vector2(-regard * 8.0, -2), &"neige" if Partie.niveau.enneige else &"poussiere", 3, -regard)
+		_pas = anim.frame
 	elif _recharge > 0.0:
 		_jouer_anim(&"recharge")
 	elif _pose_tir > 0.0:

@@ -11,7 +11,7 @@ func _ready() -> void:
 	Partie.chemin_sauvegarde = "user://essai_histoire.cfg"
 	if d:
 		get_window().size = Vector2i(1280, 720)
-	for i in 6:
+	for i in Partie.NIVEAUX.size():
 		Partie.etoiles[i] = 3
 	var choix := OS.get_cmdline_user_args()[1].split(",") if OS.get_cmdline_user_args().size() > 1 else PackedStringArray(Histoire.ORDRE + ["boss"])
 	for nom in Histoire.ORDRE:
@@ -37,8 +37,13 @@ func _ready() -> void:
 				get_viewport().get_texture().get_image().save_png("%s/h_%s_%d.png" % [d, nom, vus])
 			if depuis > 210 and k % 6 == 0:
 				c._boite.avancer()
+			var choix_final: Node = c.find_child("Choix", true, false)
+			if choix_final and k % 60 == 0 and not choix_final.is_queued_for_deletion():
+				choix_final.find_child("reveil", true, false).pressed.emit()
 			if fini[0]:
 				break
+		if nom == "fin":  # la fin choisie s'enchaîne
+			vus -= Histoire.plans("fin_reveil").size()
 		ok("cinématique « %s » : %d plans" % [nom, vus], fini[0] and vus == Histoire.plans(nom).size())
 		c.free()
 	if not "boss" in choix:

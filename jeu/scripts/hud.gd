@@ -22,6 +22,8 @@ var _aide: PanelContainer
 var _t_aide: Label
 var _barre: ProgressBar
 var _bloc_boss: VBoxContainer
+var _t_boss: Label
+var _t_vague: Label
 var _ombre: ColorRect
 var _panneau: PanelContainer
 var _tactile: Node2D
@@ -36,7 +38,12 @@ var _t_fureur: Label
 var _bloc_combo: VBoxContainer
 var _t_combo: Label
 var _t_palier: Label
+var _t_rang: Label
+var _barre_style: ProgressBar
+var _eclair: ColorRect
+var _anim_combo: Tween
 var _temps := 0.0
+var _paye := false  ## ferraille du game over déjà mise de côté
 
 
 func preparer(n: Niveau) -> void:
@@ -98,6 +105,12 @@ func _creer_haut() -> void:
 	_haut.add_child(_espace(12))
 	_cle = Interface.image(CLE, 44, true)
 	_haut.add_child(_cle)
+	if niveau is Survie:  # ni plaques ni carte : le numéro de la vague
+		_cle.visible = false
+		for e in _etoiles:
+			e.visible = false
+		_t_vague = Interface.texte("", 24, Interface.OR)
+		_haut.add_child(_t_vague)
 
 	_ligne = HBoxContainer.new()
 	_ligne.add_theme_constant_override("separation", 8)
@@ -120,10 +133,26 @@ func _creer_haut() -> void:
 	_bloc_combo = VBoxContainer.new()
 	_bloc_combo.add_theme_constant_override("separation", -6)
 	_bloc_combo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_t_combo = Interface.texte("", 34, Interface.OR)
+	_t_rang = Interface.texte("", 76, Interface.OR)
+	_t_rang.add_theme_font_override("font", load("res://jeu/interface/RubikDistressed-Regular.ttf"))
+	_t_rang.add_theme_constant_override("outline_size", 14)
+	_t_rang.pivot_offset = Vector2(150, 48)
+	_barre_style = ProgressBar.new()
+	_barre_style.show_percentage = false
+	_barre_style.max_value = 1.0
+	_barre_style.custom_minimum_size = Vector2(150, 8)
+	_barre_style.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_t_combo = Interface.texte("", 24, Interface.CREME)
 	_t_palier = Interface.texte("", 22, Color(1.0, 0.45, 0.2))
-	_bloc_combo.add_child(_t_combo)
+	_bloc_combo.add_child(_t_rang)
 	_bloc_combo.add_child(_t_palier)
+	_bloc_combo.add_child(_barre_style)
+	_bloc_combo.add_child(_t_combo)
+	_eclair = ColorRect.new()  # grand flash (Déluge)
+	_eclair.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_eclair.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_eclair.color = Color(1, 1, 1, 0)
+	add_child(_eclair)
 	_bloc_combo.modulate.a = 0.0
 	add_child(_bloc_combo)
 
@@ -137,7 +166,8 @@ func _creer_haut() -> void:
 	_aide.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_aide)
 	_bloc_boss = VBoxContainer.new()
-	_bloc_boss.add_child(Interface.texte("LE DESTRUCTEUR", 20, Interface.OR))
+	_t_boss = Interface.texte("", 20, Interface.OR)
+	_bloc_boss.add_child(_t_boss)
 	_barre = ProgressBar.new()
 	_barre.show_percentage = false
 	_barre.custom_minimum_size = Vector2(460, 18)
@@ -155,7 +185,7 @@ func _espace(l: float) -> Control:
 func _creer_tactile() -> void:
 	_tactile = Node2D.new()
 	add_child(_tactile)
-	for duo in [["gauche", "move_left"], ["droite", "move_right"], ["haut", "move_up"], ["bas", "move_down"], ["saut", "sauter"], ["tir", "tirer"], ["grenade", "grenade"], ["frappe", "frappe"], ["esquive", "esquive"], ["arme", "arme"], ["fureur", "fureur"], ["pause", ""]]:
+	for duo in [["gauche", "move_left"], ["droite", "move_right"], ["haut", "move_up"], ["bas", "move_down"], ["saut", "sauter"], ["tir", "tirer"], ["grenade", "grenade"], ["frappe", "frappe"], ["esquive", "esquive"], ["arme", "arme"], ["fureur", "fureur"], ["harpon", "harpon"], ["pause", ""]]:
 		var b := TouchScreenButton.new()
 		b.texture_normal = load("res://jeu/images/tactile_%s.png" % duo[0])
 		b.texture_pressed = load("res://jeu/images/tactile_%s_appui.png" % duo[0])
@@ -209,6 +239,7 @@ func _placer() -> void:
 	_mettre(_touches.esquive, Vector2(t.x - m.x - 232, t.y - 246))
 	_mettre(_touches.arme, Vector2(t.x - m.x - 352, t.y - 204))
 	_mettre(_touches.fureur, Vector2(t.x - m.x - 100, t.y - 372))
+	_mettre(_touches.harpon, Vector2(t.x - m.x - 232, t.y - 362))
 	_mettre(_touches.pause, Vector2(t.x - m.x - 32, m.y + 28))
 
 
@@ -237,7 +268,8 @@ func _process(delta: float) -> void:
 		var pres := niveau.joueur.sur_echelle or niveau.echelle_en(p + Vector2(0, -6)) or niveau.echelle_en(p + Vector2(0, 10))
 		_touches.haut.visible = pres
 		_touches.bas.visible = pres
-		_touches.fureur.visible = niveau.joueur.fureur >= 100.0 and niveau.joueur.en_fureur <= 0.0
+		_touches.fureur.visible = niveau.joueur.fureur >= 100.0 or niveau.joueur.en_fureur > 0.0
+		_touches.harpon.modulate.a = 0.35 if niveau.joueur.tech.attente_harpon > 0.0 else 1.0
 	if _aide.visible:
 		var t := get_viewport().get_visible_rect().size
 		_aide.reset_size()
@@ -275,6 +307,8 @@ func actualiser() -> void:
 	_t_pieces.text = str(niveau.pieces)
 	_t_grenades.text = str(niveau.joueur.grenades)
 	_t_vies.text = "x%d" % niveau.vies
+	if _t_vague:
+		_t_vague.text = "VAGUE %d   RECORD %d" % [niveau.vague, Partie.record_survie]
 
 
 func _actualiser_arme() -> void:
@@ -288,22 +322,41 @@ func _actualiser_arme() -> void:
 func _actualiser_fureur() -> void:
 	var j := niveau.joueur
 	_jauge.value = j.fureur
-	_t_fureur.text = "FUREUR !" if j.en_fureur > 0.0 else ("" if j.fureur < 100.0 else ("PRÊTE" if Partie.tactile else "FUREUR : E"))
+	_t_fureur.text = ("DÉLUGE !" if Partie.tactile else "DÉLUGE : E") if j.en_fureur > 0.0 else ("" if j.fureur < 100.0 else ("PRÊTE" if Partie.tactile else "FUREUR : E"))
 
 
-func montrer_combo(n: int, palier: String) -> void:
-	if n < 3:
-		if n == 0 and _bloc_combo.modulate.a > 0.0:
-			create_tween().tween_property(_bloc_combo, "modulate:a", 0.0, 0.3)
-			_t_palier.text = ""
+func montrer_combo(n: int) -> void:
+	_t_combo.text = "%d COUPS" % n if n >= 3 else ""
+
+
+func montrer_style(rang: int, part: float, monte: bool) -> void:
+	_barre_style.value = part
+	if rang == 0:
+		if _bloc_combo.modulate.a > 0.0 and (_anim_combo == null or not _anim_combo.is_running()):
+			_anim_combo = create_tween()
+			_anim_combo.tween_property(_bloc_combo, "modulate:a", 0.0, 0.3)
 		return
-	_t_combo.text = "%d COUPS" % n
-	if palier != "":
-		_t_palier.text = palier
-		Sons.jouer("coeur", 0.0)
+	if _anim_combo:
+		_anim_combo.kill()
+		_anim_combo = null
 	_bloc_combo.modulate.a = 1.0
-	_bloc_combo.scale = Vector2.ONE * (1.5 if palier != "" else 1.2)
-	create_tween().tween_property(_bloc_combo, "scale", Vector2.ONE, 0.15)
+	var r: Array = Niveau.RANGS[rang]
+	if _t_rang.text != r[0]:
+		_t_rang.text = r[0]
+		_t_palier.text = r[1]
+		_t_rang.add_theme_color_override("font_color", r[3])
+		_t_palier.add_theme_color_override("font_color", r[3])
+		_barre_style.modulate = r[3]
+	if monte:
+		if rang >= 3:
+			Sons.jouer("palier", 0.0, -8.0 + rang)
+		_t_rang.scale = Vector2.ONE * 1.8
+		create_tween().tween_property(_t_rang, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func eclair(couleur: Color, force: float) -> void:
+	_eclair.color = Color(couleur, force * (0.35 if Partie.effets_reduits else 1.0))
+	create_tween().tween_property(_eclair, "color:a", 0.0, 0.5)
 
 
 func message(texte: String, secondes: float) -> void:
@@ -323,6 +376,8 @@ func aide(texte: String) -> void:
 
 func montrer_boss(vie: int, maximum: int) -> void:
 	_bloc_boss.visible = vie > 0
+	if is_instance_valid(niveau.boss):
+		_t_boss.text = niveau.boss.nom_boss
 	_barre.max_value = maximum
 	_barre.value = vie
 
@@ -393,7 +448,7 @@ func reprendre() -> void:
 
 
 func _recommencer() -> void:
-	Partie.jouer_niveau(Partie.niveau_actuel)
+	niveau.recommencer()
 
 
 func _menu() -> void:
@@ -404,6 +459,10 @@ func montrer_defaite() -> void:
 	var titre := Interface.texte("GAME OVER", 104, Color(0.86, 0.17, 0.11))
 	titre.add_theme_font_override("font", load("res://jeu/interface/RubikDistressed-Regular.ttf"))
 	titre.add_theme_constant_override("outline_size", 20)
+	if niveau is Survie:
+		_defaite_survie(titre)
+		return
+	var garde := niveau.pieces / 2  # la moitié de la ferraille est sauvée, même en cas d'échec
 	var elements := [
 		titre,
 		Interface.texte(Histoire.CHUTES.pick_random(), 24, Color(0.93, 0.83, 0.68)),
@@ -412,8 +471,52 @@ func montrer_defaite() -> void:
 	if niveau.continues > 0:
 		elements.append(Interface.bouton("Repartir du dernier feu  (reste %d)" % niveau.continues, _continuer, 470))
 		elements.append(Interface.texte("Tu perds la moitié de ta ferraille.", 17))
-	elements.append(Interface.bouton("Recommencer le niveau", _recommencer, 470))
-	elements.append(Interface.bouton("Abandonner", _menu, 470))
+	elements.append(Interface.bouton("Recommencer le niveau", func():
+		_empocher(garde)
+		_recommencer(), 470))
+	elements.append(Interface.bouton("Abandonner", func():
+		_empocher(garde)
+		_menu(), 470))
+	if garde > 0:
+		elements.append(Interface.texte("%d ferrailles gardées pour l'atelier si tu arrêtes ici." % garde, 17))
+	_tomber(titre, elements)
+
+
+func _empocher(nombre: int) -> void:
+	niveau.pieces = 0  # un double appui ne paie pas deux fois
+	if Partie.niveau == niveau and not _paye:
+		_paye = true
+		Partie.pieces += nombre
+		Partie.sauvegarder()
+
+
+func _defaite_survie(titre: Label) -> void:
+	var elements := [
+		titre,
+		Interface.texte("%d vague%s repoussée%s" % [niveau.vagues_tenues(), "s" if niveau.vagues_tenues() > 1 else "", "s" if niveau.vagues_tenues() > 1 else ""], 34, Interface.OR),
+		Interface.texte("NOUVEAU RECORD !" if niveau.record_battu else "Record : %d" % Partie.record_survie, 24, Color(0.6, 0.95, 0.5) if niveau.record_battu else Interface.CREME),
+		Interface.texte("Ennemis battus : %d      Ferraille gagnée : %d      Meilleur combo : %d" % [niveau.tues, niveau.pieces, niveau.meilleur_combo], 22),
+		Interface.bouton("Retenter", _recommencer, 470),
+		Interface.bouton("Atelier", _atelier.bind(_defaite_survie_retour), 470),
+		Interface.bouton("Menu principal", _menu, 470),
+	]
+	_tomber(titre, elements)
+
+
+func _defaite_survie_retour() -> void:
+	montrer_defaite()
+
+
+## L'atelier par-dessus l'écran de fin ; « retour » le réaffiche.
+func _atelier(retour: Callable) -> void:
+	_panneau.remove_theme_stylebox_override("panel")
+	var fermer := Interface.bouton("Retour", retour, 240)
+	fermer.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_ouvrir([Interface.texte("ATELIER", 38, Interface.OR), Atelier.page(), fermer])
+
+
+## Entrée en scène de l'écran GAME OVER.
+func _tomber(titre: Label, elements: Array) -> void:
 	_panneau.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_ouvrir(elements)
 	_ombre.color = Color(0.03, 0.0, 0.0, 0.0)
@@ -447,17 +550,19 @@ func montrer_victoire() -> void:
 			a.tween_callback(Sons.jouer.bind("etoile", 0.0))
 			a.tween_property(e, "modulate", Color.WHITE, 0.2)
 	var elements := [
-		Interface.texte("LE DESTRUCTEUR EST TOMBÉ" if Partie.dernier_niveau() else "NIVEAU TERMINÉ", 42, Interface.OR),
+		Interface.texte((niveau.nom_boss + (" EST TOMBÉE" if niveau.nom_boss == "MÈRE" else " EST TOMBÉ")) if niveau.nom_boss else "NIVEAU TERMINÉ", 42, Interface.OR),
 		rang,
 		Interface.texte("Ferraille : %d      Temps : %s" % [niveau.pieces, Partie.format_temps(niveau.duree)], 24),
 		Interface.texte("Ennemis battus : %d      Meilleur combo : %d" % [niveau.tues, niveau.meilleur_combo], 24),
+		Interface.texte("Style : %s   (+%d ferraille)" % [Niveau.RANGS[niveau.meilleur_rang][1] if niveau.meilleur_rang else "aucun", niveau.meilleur_rang * 4], 24, Niveau.RANGS[niveau.meilleur_rang][3]),
 		Interface.texte("Difficulté : %s" % niveau.difficulte.nom, 20, niveau.difficulte.couleur),
 	]
 	if not Partie.dernier_niveau():
 		elements.append(Interface.bouton("Niveau suivant", Partie.niveau_suivant))
 	else:
-		elements.append(Interface.bouton("Voir la fin", Partie.raconter.bind("fin", -1)))
+		elements.append(Interface.bouton("Faire face à MÈRE", Partie.raconter.bind("fin", -1)))
 		elements.append(Interface.texte("Plaques au total : %d / %d" % [Partie.total_etoiles(), Partie.NIVEAUX.size() * 3], 24))
+	elements.append(Interface.bouton("Atelier  (%d)" % Partie.pieces, _atelier.bind(montrer_victoire)))
 	elements.append(Interface.bouton("Rejouer", _recommencer))
 	elements.append(Interface.bouton("Menu principal", _menu))
 	_ouvrir(elements)

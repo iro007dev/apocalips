@@ -3,7 +3,7 @@ extends Control
 
 signal finie
 
-const ACTEURS := {"soldat": ["soldat", 57, 128], "soldat2": ["soldat2", 57, 128], "soldat3": ["soldat3", 57, 128], "zombie_homme": ["zombie_homme", 50, 96], "zombie_femme": ["zombie_femme", 48, 96], "zombie_sauvage": ["zombie_sauvage", 48, 96], "robot_fantassin": ["robot_fantassin", 60, 128], "robot_lame": ["robot_lame", 60, 128], "destructeur": ["robot_destructeur", 62, 128]}
+const ACTEURS := {"soldat": ["soldat", 57, 128], "soldat2": ["soldat2", 57, 128], "soldat3": ["soldat3", 57, 128], "zombie_homme": ["zombie_homme", 50, 96], "zombie_femme": ["zombie_femme", 48, 96], "zombie_sauvage": ["zombie_sauvage", 48, 96], "robot_fantassin": ["robot_fantassin", 60, 128], "robot_lame": ["robot_lame", 60, 128], "destructeur": ["robot_destructeur", 62, 128], "faucheur": ["robot_faucheur", 62, 128], "drone": ["drone", 32, 50], "passager": ["passager", 50, 96], "mere": ["mere", 96, 192]}
 const ECHELLE := 2.6
 const AMBIANCE := preload("res://jeu/scripts/ambiance.gd")
 
@@ -26,7 +26,10 @@ var _prochaine := 0.0
 ## Tout ce qu'une cinématique affiche ou joue, pour le charger d'avance (Partie.aller).
 static func ressources(histoire: String) -> Array:
 	var liste := {"res://jeu/sons/musique_histoire.ogg": true, "res://ressources_2d/effets/explosions/explosions_spriteframes.tres": true}
-	for p in Histoire.plans(histoire):
+	var tous := Histoire.plans(histoire)
+	if histoire == "fin":
+		tous += Histoire.plans("fin_reveil") + Histoire.plans("fin_silence")
+	for p in tous:
 		for i in 4:
 			liste["res://jeu/images/apo/fond_%s_%d.png" % [p.fond, i]] = true
 		liste["res://jeu/images/apo/atlas_%s.png" % p.fond] = true
@@ -71,18 +74,63 @@ func _voile(c: Color) -> ColorRect:
 
 
 func _jouer() -> void:
-	for p in Histoire.plans(nom):
+	await _derouler(nom)
+	if nom == "fin":
+		var choix: String = await _choisir()
+		Partie.fins[choix] = true
+		Partie.sauvegarder()
+		_boite.passe = false
+		nom = "fin_" + choix
+		await _derouler(nom)
+	if nom.begins_with("fin_") and not _boite.passe:
+		await _generique()
+	finie.emit()
+	if get_tree().current_scene == self:
+		Partie.apres_histoire()
+
+
+func _derouler(quoi: String) -> void:
+	for p in Histoire.plans(quoi):
 		if _boite.passe:
 			break
 		_monter(p)
 		await _fondu(0.0, 0.5)
 		await _boite.dire(p.textes)
 		await _fondu(1.0, 0.2 if _boite.passe else 0.4)
-	if nom == "fin" and not _boite.passe:
-		await _generique()
-	finie.emit()
-	if get_tree().current_scene == self:
-		Partie.apres_histoire()
+
+
+## Le choix final : réveiller les passagers, ou couper MÈRE pour toujours.
+func _choisir() -> String:
+	Sons.jouer("mere", 0.02, -4.0)
+	_boite.visible = false
+	var centre := CenterContainer.new()
+	centre.name = "Choix"
+	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_noir.add_child(centre)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	centre.add_child(v)
+	v.add_child(Interface.texte("C'EST À TOI DE CHOISIR", 44, Interface.OR))
+	var pris := [""]
+	var premier: Button
+	for c in [["reveil", "Réveiller les passagers", "MÈRE reste allumée, avec une nouvelle consigne. Dix mille personnes se lèvent aujourd'hui.", Color(0.6, 0.95, 1.0)],
+			["silence", "Couper MÈRE pour toujours", "Les machines tombent partout. Les dormeurs seront réveillés à la main, un par un.", Color(1.0, 0.55, 0.4)]]:
+		var b := Interface.bouton(c[1], func(): pris[0] = c[0], 560)
+		b.name = c[0]
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		b.add_theme_color_override("font_color", c[3])
+		v.add_child(b)
+		v.add_child(Interface.texte(c[2], 19))
+		if premier == null:
+			premier = b
+	v.modulate.a = 0.0
+	create_tween().tween_property(v, "modulate:a", 1.0, 0.8)
+	premier.grab_focus()
+	while pris[0] == "":
+		await get_tree().process_frame
+	centre.queue_free()
+	_boite.visible = true
+	return pris[0]
 
 
 func _fondu(a: float, secondes: float) -> void:
@@ -99,7 +147,7 @@ func _generique() -> void:
 	var titre := Interface.texte("APOCALIPS", 72, Color(0.96, 0.66, 0.26))
 	titre.add_theme_font_override("font", load("res://jeu/interface/RubikDistressed-Regular.ttf"))
 	v.add_child(titre)
-	for l in ["Le dernier soldat a retrouvé son unité.", "Plaques retrouvées : %d / %d" % [Partie.total_etoiles(), Histoire.PLAQUES.size()], "Merci d'avoir joué."]:
+	for l in ["Le dernier soldat n'était pas le dernier.", "Journaux retrouvés : %d / %d" % [Partie.journaux.size(), Histoire.JOURNAUX.size()], "Plaques retrouvées : %d / %d" % [Partie.total_etoiles(), Histoire.PLAQUES.size()], "Merci d'avoir joué."]:
 		v.add_child(Interface.texte(l, 26))
 	v.modulate.a = 0.0
 	_noir.add_child(v)
@@ -133,9 +181,22 @@ func _monter(p: Dictionary) -> void:
 		_ambiance.couleur_brume = Color(0.45, 0.95, 0.6, 0.15)
 		_ambiance.couleur_cendres = Color(0.7, 1.0, 0.55, 0.7)
 		_ambiance.braises = false
+	elif p.fond == "hiver":
+		_ambiance.couleur_brume = Color(0.75, 0.86, 1.0, 0.2)
+		_ambiance.braises = false
+		_ambiance.meteo = "neige"
 	elif p.fond == "aube":
 		_ambiance.couleur_brume = Color(1.0, 0.8, 0.75, 0.14)
 		_ambiance.couleur_cendres = Color(1.0, 0.9, 0.7, 0.6)
+	elif p.fond == "cendres":
+		_ambiance.couleur_brume = Color(0.85, 0.72, 0.58, 0.3)
+		_ambiance.couleur_cendres = Color(0.85, 0.8, 0.74, 0.8)
+		_ambiance.meteo = "cendres"
+	elif p.fond in ["vaisseau", "coeur"]:
+		_ambiance.couleur_brume = Color(0.5, 0.75, 1.0, 0.1)
+		_ambiance.couleur_cendres = Color(0.6, 0.85, 1.0, 0.45)
+		_ambiance.braises = false
+		_ambiance.meteo = "aucune"
 	add_child(_ambiance)
 	if p.has("son"):
 		Sons.jouer(p.son, 0.0)
@@ -176,6 +237,7 @@ func _acteur(a: Dictionary) -> void:
 		if a.get("lueur", false):
 			_lueur(s, Color(1.0, 0.85, 0.5), Vector2(0, -50), 5.0)
 	n.set_meta("x", a.x)
+	n.set_meta("vol", a.get("vol", 0.0))
 	n.position = Vector2(a.x * size.x, _sol())
 	_scene.add_child(n)
 	if n is AnimatedSprite2D:
@@ -220,7 +282,7 @@ func _process(delta: float) -> void:
 	_decor.position = secousse
 	_scene.position = secousse
 	for n in _scene.get_children():
-		n.position = Vector2(n.get_meta("x", 0.0) * size.x, _sol()) if n.has_meta("x") else n.position
+		n.position = Vector2(n.get_meta("x", 0.0) * size.x, _sol() - n.get_meta("vol", 0.0)) if n.has_meta("x") else n.position
 	_prochaine -= delta
 	if "explosions" in effets and _prochaine <= 0.0:
 		_prochaine = randf_range(0.5, 1.1)

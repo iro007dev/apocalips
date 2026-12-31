@@ -8,18 +8,33 @@ const NIVEAUX := [
 	{"titre": "La nuit toxique", "scene": "res://jeu/niveaux/monde2_1.tscn", "musique": "nuit"},
 	{"titre": "Le pont effondré", "scene": "res://jeu/niveaux/monde2_2.tscn", "musique": "nuit"},
 	{"titre": "Le Destructeur", "scene": "res://jeu/niveaux/monde2_3.tscn", "musique": "nuit"},
+	{"titre": "L'hiver nucléaire", "scene": "res://jeu/niveaux/monde3_1.tscn", "musique": "hiver"},
+	{"titre": "La forge gelée", "scene": "res://jeu/niveaux/monde3_2.tscn", "musique": "hiver"},
+	{"titre": "Le Faucheur", "scene": "res://jeu/niveaux/monde3_3.tscn", "musique": "hiver"},
+	{"titre": "La mer de cendres", "scene": "res://jeu/niveaux/monde4_1.tscn", "musique": "cratere"},
+	{"titre": "Le ventre de l'Aurore", "scene": "res://jeu/niveaux/monde4_2.tscn", "musique": "cratere"},
+	{"titre": "Le cœur", "scene": "res://jeu/niveaux/monde4_3.tscn", "musique": "cratere"},
 ]
+const SURVIE := "res://jeu/niveaux/survie.tscn"
 const MENU := "res://jeu/interface/menu.tscn"
+const OUVERTURE := "res://jeu/interface/ouverture.tscn"
 const CINEMATIQUE := "res://jeu/interface/cinematique.tscn"
 
 var chemin_sauvegarde := "user://sauvegarde.cfg"
 var debloques := 1
 var etoiles := {}        # index du niveau -> meilleur nombre d'étoiles (0 à 3)
 var temps := {}          # index du niveau -> meilleur temps en secondes
-var pieces := 0
+var pieces := 0           # ferraille en réserve, à dépenser dans l'atelier
+var ameliorations := {}  # id de l'atelier -> niveau (0 à 3)
+var record_survie := 0   # vagues repoussées
+var rangs := {}          # index du niveau -> meilleur rang de style (Niveau.RANGS)
+var journaux := {}       # numéro du journal -> true
+var fins := {}           # fins déjà vues : "reveil", "silence"
+var conseils := {}       # conseils de combat déjà donnés
 var volume_musique := 0.6
 var volume_effets := 0.8
 var difficulte := Difficulte.NORMAL  # numéro dans Difficulte.LISTE
+var effets_reduits := false  # moins de particules, pas d'éclairs (téléphones modestes, yeux sensibles)
 var niveau_actuel := 0
 var cinematiques := true  # coupé pendant les tests
 var histoire := "intro"  # cinématique demandée
@@ -111,10 +126,22 @@ func jouer_niveau(index: int) -> void:
 	aller(NIVEAUX[niveau_actuel].scene, ["res://jeu/sons/musique_%s.ogg" % NIVEAUX[niveau_actuel].musique])
 
 
+func jouer_survie() -> void:
+	niveau_actuel = NIVEAUX.size() - 1  # ennemis et élites de fin de jeu
+	aller(SURVIE, ["res://jeu/sons/musique_nuit.ogg", "res://jeu/sons/musique_boss.ogg"])
+
+
+## Le mode Survie s'ouvre une fois le niveau 1 terminé.
+func survie_ouverte() -> bool:
+	return debloques > 1
+
+
 ## « Jouer » : l'histoire commence par son introduction.
 func commencer() -> void:
 	if debloques == 1 and etoiles.is_empty():
 		raconter("intro", 0)
+	elif debloques > 1 and not etoiles.has(debloques - 1) and "vers%d" % (debloques - 1) in ["vers9"]:
+		raconter("vers9", 9)  # une ancienne partie finie reprend avec le début du monde 4
 	else:
 		jouer_niveau(debloques - 1)
 
@@ -140,18 +167,25 @@ func apres_histoire() -> void:
 		aller(MENU)
 
 
-## Cinématiques déjà vues, à revoir depuis le menu.
+## Cette cinématique peut-elle être revue depuis le menu ? Chaque fin s'ouvre quand on l'a choisie.
+func histoire_ouverte(nom: String) -> bool:
+	if nom.begins_with("fin_"):
+		return fins.has(nom.trim_prefix("fin_"))
+	if nom == "fin":
+		return etoiles.has(NIVEAUX.size() - 1)
+	return not etoiles.is_empty() and Histoire.ORDRE.find(nom) < debloques
+
+
 func histoires_vues() -> int:
-	if etoiles.is_empty():
-		return 0
-	return Histoire.ORDRE.size() if etoiles.has(NIVEAUX.size() - 1) else debloques
+	return Histoire.ORDRE.filter(histoire_ouverte).size()
 
 
 func dernier_niveau() -> bool:
 	return niveau_actuel >= NIVEAUX.size() - 1
 
 
-func terminer_niveau(nb_etoiles: int, nb_pieces: int, duree: float) -> void:
+func terminer_niveau(nb_etoiles: int, nb_pieces: int, duree: float, rang := 0) -> void:
+	rangs[niveau_actuel] = maxi(rang, rangs.get(niveau_actuel, 0))
 	etoiles[niveau_actuel] = maxi(nb_etoiles, etoiles.get(niveau_actuel, 0))
 	temps[niveau_actuel] = minf(duree, temps.get(niveau_actuel, INF))
 	pieces += nb_pieces
@@ -172,9 +206,14 @@ func sauvegarder() -> void:
 	f.set_value("jeu", "etoiles", etoiles)
 	f.set_value("jeu", "temps", temps)
 	f.set_value("jeu", "pieces", pieces)
+	f.set_value("jeu", "ameliorations", ameliorations)
+	f.set_value("jeu", "record_survie", record_survie)
+	for nom in ["rangs", "journaux", "fins", "conseils"]:
+		f.set_value("jeu", nom, get(nom))
 	f.set_value("reglages", "musique", volume_musique)
 	f.set_value("reglages", "effets", volume_effets)
 	f.set_value("reglages", "difficulte", difficulte)
+	f.set_value("reglages", "effets_reduits", effets_reduits)
 	f.save(chemin_sauvegarde)
 
 
@@ -185,8 +224,16 @@ func charger() -> void:
 		etoiles = f.get_value("jeu", "etoiles", {})
 		temps = f.get_value("jeu", "temps", {})
 		pieces = f.get_value("jeu", "pieces", 0)
+		ameliorations = f.get_value("jeu", "ameliorations", {})
+		record_survie = f.get_value("jeu", "record_survie", 0)
+		for nom in ["rangs", "journaux", "fins", "conseils"]:
+			set(nom, f.get_value("jeu", nom, {}))
+		# Sauvegarde d'une version à 6 niveaux déjà finie : la suite s'ouvre.
+		if etoiles.has(debloques - 1):
+			debloques = mini(debloques + 1, NIVEAUX.size())
 		volume_musique = f.get_value("reglages", "musique", volume_musique)
 		volume_effets = f.get_value("reglages", "effets", volume_effets)
+		effets_reduits = f.get_value("reglages", "effets_reduits", false)
 		difficulte = clampi(f.get_value("reglages", "difficulte", Difficulte.NORMAL), 0, Difficulte.LISTE.size() - 1)
 
 
@@ -195,6 +242,12 @@ func effacer_progression() -> void:
 	etoiles = {}
 	temps = {}
 	pieces = 0
+	ameliorations = {}
+	record_survie = 0
+	rangs = {}
+	journaux = {}
+	fins = {}
+	conseils = {}
 	sauvegarder()
 
 

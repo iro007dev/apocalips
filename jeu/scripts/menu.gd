@@ -76,13 +76,27 @@ func accueil() -> void:
 	v.add_child(bilan)
 	var nouveau := Partie.debloques == 1 and Partie.etoiles.is_empty()
 	var b := Interface.bouton("Jouer" if nouveau else "Continuer", difficulte.bind(Partie.commencer) if nouveau else Partie.commencer)
-	var suite: Array[Button] = [b, Interface.bouton("Niveaux", niveaux), Interface.bouton("Histoire", histoire), Interface.bouton("Réglages", reglages), Interface.bouton("Commandes", commandes), Interface.bouton("Quitter", get_tree().quit)]
+	var suite: Array[Button] = [b, Interface.bouton("Niveaux", niveaux), Interface.bouton("Survie", survie), Interface.bouton("Atelier  !" if Atelier.abordable() else "Atelier", atelier), Interface.bouton("Histoire", histoire), Interface.bouton("Journaux", journaux), Interface.bouton("Réglages", reglages), Interface.bouton("Commandes", commandes), Interface.bouton("Quitter", get_tree().quit)]
 	if OS.has_feature("web"):  # dans un navigateur, on ferme l'onglet
 		suite.pop_back().free()
+	var grille := GridContainer.new()
+	grille.columns = 2
+	grille.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	grille.add_theme_constant_override("h_separation", 12)
+	grille.add_theme_constant_override("v_separation", 10)
+	suite[2].disabled = not Partie.survie_ouverte()
 	for s in suite:
-		s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		s.custom_minimum_size.y = 52
-		v.add_child(s)
+		s.custom_minimum_size = Vector2(270, 56)
+		if s == b:  # « Jouer » en grand, le reste sur deux colonnes
+			s.custom_minimum_size = Vector2(320, 68)
+			s.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			v.add_child(s)
+		else:
+			grille.add_child(s)
+	v.add_child(grille)
+	if not OS.has_feature("web"):  # seul sur la dernière ligne : on le centre
+		suite[-1].reparent(v)
+		suite[-1].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_changer(v, b)
 
 
@@ -109,7 +123,7 @@ func niveaux() -> void:
 	for i in Partie.NIVEAUX.size():
 		var ouvert: bool = i < Partie.debloques
 		var b := Interface.bouton("%d\n%s" % [i + 1, Partie.NIVEAUX[i].titre if ouvert else "Verrouillé"], Partie.jouer_niveau.bind(i), 290)
-		b.custom_minimum_size.y = 136
+		b.custom_minimum_size.y = 124
 		b.add_theme_font_size_override("font_size", 18)
 		b.disabled = not ouvert
 		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
@@ -131,23 +145,80 @@ func niveaux() -> void:
 	_cadre("CHOISIS TON NIVEAU", g, premier)
 
 
+func atelier() -> void:
+	_cadre("ATELIER", Atelier.page())
+
+
+func survie() -> void:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	v.add_child(Interface.texte("Une arène. Une seule vie. Des vagues sans fin.\nToutes les 5 vagues, un boss. Toute la ferraille est gardée.", 21))
+	v.add_child(Interface.texte("Record : %d vague%s" % [Partie.record_survie, "s" if Partie.record_survie > 1 else ""], 28, Interface.OR))
+	var b := Interface.bouton("Entrer dans l'arène", Partie.jouer_survie, 420)
+	b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	v.add_child(b)
+	_cadre("SURVIE", v, b)
+
+
 ## Revoir les cinématiques déjà débloquées.
 func histoire() -> void:
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 6)
-	var vues := Partie.histoires_vues()
+	var v := GridContainer.new()
+	v.columns = 2
+	v.add_theme_constant_override("h_separation", 14)
+	v.add_theme_constant_override("v_separation", 10)
 	var premier: Button
 	for i in Histoire.ORDRE.size():
 		var nom: String = Histoire.ORDRE[i]
-		var ouvert := i < vues
+		var ouvert := Partie.histoire_ouverte(nom)
 		var b := Interface.bouton("%d.  %s" % [i + 1, Histoire.TITRES[nom] if ouvert else "???"], Partie.raconter.bind(nom, -1), 420)
-		b.custom_minimum_size.y = 48
-		b.add_theme_font_size_override("font_size", 20)
+		b.custom_minimum_size.y = 58
+		b.add_theme_font_size_override("font_size", 19)
 		b.disabled = not ouvert
 		if ouvert and not premier:
 			premier = b
 		v.add_child(b)
-	_cadre("HISTOIRE", v, premier)
+	var o := Interface.bouton("Séquence d'ouverture", Partie.aller.bind(Partie.OUVERTURE), 420)
+	o.custom_minimum_size.y = 58
+	o.add_theme_font_size_override("font_size", 19)
+	v.add_child(o)
+	_cadre("HISTOIRE", v, premier if premier else o)
+
+
+## Les journaux trouvés : la liste à gauche, la page à droite.
+func journaux() -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 22)
+	var liste := GridContainer.new()
+	liste.columns = 2
+	liste.add_theme_constant_override("h_separation", 8)
+	liste.add_theme_constant_override("v_separation", 6)
+	h.add_child(liste)
+	var page := VBoxContainer.new()
+	page.custom_minimum_size = Vector2(500, 400)
+	page.alignment = BoxContainer.ALIGNMENT_CENTER
+	page.add_theme_constant_override("separation", 12)
+	h.add_child(page)
+	var titre := Interface.texte("", 27, Interface.OR)
+	var auteur := Interface.texte("", 18, Color(0.75, 0.68, 0.58))
+	var texte := Interface.texte("Un journal est caché dans chaque niveau.\nTrouve-les pour comprendre ce qui s'est vraiment passé." if Partie.journaux.is_empty() else "Choisis une page.", 21)
+	for l in [titre, auteur, texte]:
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		page.add_child(l)
+	var premier: Button
+	for i in Histoire.JOURNAUX.size():
+		var j: Array = Histoire.JOURNAUX[i]
+		var trouve := Partie.journaux.has(i)
+		var b := Interface.bouton("%d.  %s" % [i + 1, j[0] if trouve else "???"], func():
+			titre.text = j[0]
+			auteur.text = j[1]
+			texte.text = "« %s »" % j[2].replace("« ", "“").replace(" »", "”"), 292)
+		b.custom_minimum_size.y = 56
+		b.add_theme_font_size_override("font_size", 16)
+		b.disabled = not trouve
+		if trouve and not premier:
+			premier = b
+		liste.add_child(b)
+	_cadre("JOURNAUX  %d / %d" % [Partie.journaux.size(), Histoire.JOURNAUX.size()], h, premier)
 
 
 ## Choix de la difficulté, puis « suite » : la partie qui commence, ou le retour aux réglages.
@@ -177,6 +248,14 @@ func reglages() -> void:
 	var v := Interface.reglages_sons()
 	v.add_theme_constant_override("separation", 12)
 	v.add_child(Interface.bouton("Difficulté : %s" % Difficulte.LISTE[Partie.difficulte].nom, difficulte.bind(reglages)))
+	var effets := Interface.bouton("", func(): pass)
+	var nommer := func(): effets.text = "Effets visuels : %s" % ("réduits" if Partie.effets_reduits else "complets")
+	nommer.call()
+	effets.pressed.connect(func():
+		Partie.effets_reduits = not Partie.effets_reduits
+		Partie.sauvegarder()
+		nommer.call())
+	v.add_child(effets)
 	if not Partie.mobile():
 		v.add_child(Interface.bouton("Plein écran", func():
 			var plein := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
@@ -195,16 +274,17 @@ func reglages() -> void:
 
 
 func commandes() -> void:
-	var t := Interface.texte("""PC  —  Se déplacer : A / D ou flèches     Sauter : Espace, W ou haut
-Tirer : J, X ou clic gauche     Baïonnette : F ou molette appuyée     Esquive : Maj ou L
-Changer d'arme : Q ou molette     Recharger : R     Grenade : K, C ou clic droit     Fureur : E
-Manette  —  A sauter, X tirer, Y baïonnette, B grenade, LB esquive, LT arme, RT fureur
-Téléphone  —  boutons à l'écran (la flamme apparaît quand la fureur est prête)
+	var t := Interface.texte("""PC  —  Se déplacer : A / D ou flèches     Sauter : Espace, W ou haut     Tirer : J, X ou clic gauche
+Lame : F ou molette appuyée     Esquive : Maj ou L     Harpon : G     Grenade : K, C ou clic droit
+Changer d'arme : Q ou molette     Recharger : R     Fureur : E, puis encore E pour le Déluge
+Manette  —  A sauter, X tirer, Y lame, B grenade, LB esquive, RB harpon, LT arme, RT fureur
 
-Éclair rouge = l'ennemi attaque : esquive ! La baïonnette renvoie les tirs des robots.
-Garde le tir appuyé et pars en arrière : le soldat recule en tirant, sans tourner le dos.
-En sautant, vise la tête : dégâts doublés. Enchaîne les coups pour remplir la fureur.
-Trouve la carte d'accès, puis ouvre le coffre blindé. 3 plaques de ton unité par niveau.
+COMBAT
+Coup montant : garde la lame appuyée (ou haut + lame), puis continue à frapper en l'air
+Plongeon : garde la lame appuyée en l'air (ou bas + lame)     Fente : lame pendant une esquive
+Contre : frappe juste au moment où l'ennemi t'attaque     Exécution : lame sur un losange rouge (rend de la vie)
+Harpon : attire les ennemis légers, te tire vers les gros et les anneaux
+Varie tes coups pour monter en style, de D jusqu'à Ω : le style rapporte de la ferraille.
 
 Images : CraftPix.net     Polices : Rubik, Black Ops One (OFL)     Moteur : Godot""", 19)
 	_cadre("COMMANDES", t)

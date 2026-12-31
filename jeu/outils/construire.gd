@@ -17,6 +17,22 @@ const TRAVERSABLE := 16
 
 
 func _ready() -> void:
+	if "--monde3" in OS.get_cmdline_user_args():  # seulement les ajouts de la version 2.0, sans retoucher au reste
+		_monde3()
+		var m: Node = load("res://jeu/outils/niveaux.gd").new()
+		m.refaire = ["monde3_1", "monde3_2", "monde3_3", "survie"]
+		m.construire()
+		m.free()
+		get_tree().quit()
+		return
+	if "--monde4" in OS.get_cmdline_user_args():  # seulement le Cratère (version 3.0)
+		_monde4()
+		var m: Node = load("res://jeu/outils/niveaux.gd").new()
+		m.refaire = ["monde4_1", "monde4_2", "monde4_3"]
+		m.construire()
+		m.free()
+		get_tree().quit()
+		return
 	for d in ["images", "scenes", "niveaux", "interface"]:
 		DirAccess.make_dir_recursive_absolute("res://jeu/" + d)
 	var additif := CanvasItemMaterial.new()
@@ -27,6 +43,8 @@ func _ready() -> void:
 	_objets()
 	_joueur()
 	_ennemis()
+	_monde3()
+	_monde4()
 	_interfaces()
 	_tuiles("ruines")
 	_tuiles("nuit")
@@ -219,6 +237,39 @@ func _ennemis() -> void:
 	_un_ennemi("robot_lame", "ennemi", lame, 60, 128, 1.0, Vector2(30, 62), Vector2(30, -40), {"vie": 6, "degats": 22, "garde_max": 4, "vitesse": 75.0, "vitesse_poursuite": 150.0, "portee_attaque": 62.0, "robot": true, "pieces": 3, "delai_attaque": 1.2})
 	var des := planches(r + "Destroyer/", 128, [["repos", "Idle", 6, true], ["marche", "Walk", 9, true], ["course", "Walk", 12, true], ["attaque", "Shot_1", 14, false], ["charge", "Attack_1", 5, true], ["frappe", "Attack_2", 6, false], ["touche", "Hurt", 12, false], ["mort", "Dead", 6, false]], "res://jeu/images/robot_destructeur.tres")
 	_un_ennemi("boss_destructeur", "boss_destructeur", des, 62, 128, 1.9, Vector2(56, 140), Vector2(44, -65), {"vie": 110, "degats": 14, "peut_elite": false, "vitesse": 90.0, "robot": true, "pieces": 15, "image_du_coup": 5, "tireur": true, "scene_renfort": load(D + "zombie_femme.tscn")})
+
+
+## Version 2.0 : drone, zombie instable, Faucheur et tuiles d'hiver.
+func _monde3() -> void:
+	_tuiles("hiver")
+	const DR := "res://jeu/images/drone.png"  # voir fabriquer_monde3.py
+	var dr := planches("", 64, [["repos", DR, 14, true, [0, 1, 2, 3]], ["marche", DR, 16, true, [0, 1, 2, 3]], ["course", DR, 20, true, [0, 1, 2, 3]], ["attaque", DR, 10, false, [4, 5, 6]], ["touche", DR, 12, false, [7, 8]], ["mort", DR, 10, false, [9, 10, 11, 9, 10, 11]]], "res://jeu/images/drone.tres")
+	_un_ennemi("drone", "drone", dr, 32, 50, 1.15, Vector2(40, 32), Vector2(16, -14), {"vie": 4, "degats": 12, "vitesse": 60.0, "vitesse_poursuite": 170.0, "portee_vue": 560.0, "portee_attaque": 440.0, "delai_attaque": 1.7, "robot": true, "pieces": 3, "peut_elite": false})
+	var homme: SpriteFrames = load("res://jeu/images/zombie_homme.tres")
+	_un_ennemi("zombie_instable", "zombie_instable", homme, 50, 96, 1.0, Vector2(28, 58), Vector2(20, -40), {"vie": 3, "degats": 10, "vitesse": 70.0, "vitesse_poursuite": 190.0, "portee_vue": 400.0, "pieces": 2, "peut_elite": false})
+	const F := "res://jeu/images/faucheur.png"
+	var fa := planches("", 128, [["repos", F, 8, true, range(0, 5)], ["marche", F, 13, true, range(0, 5)], ["course", F, 14, true, range(0, 5)], ["arme", F, 10, false, [5, 6]], ["ruee", F, 12, true, [9, 15]], ["attaque", F, 14, false, [6, 7, 8, 9]], ["lancer", F, 12, false, [11, 12, 12, 14, 15]], ["touche", F, 9, true, [17, 18, 19]], ["mort", F, 5, false, [20, 21, 22, 23]]], "res://jeu/images/robot_faucheur.tres")
+	_un_ennemi("boss_faucheur", "boss_faucheur", fa, 62, 128, 1.75, Vector2(44, 112), Vector2(40, -36), {"vie": 130, "degats": 12, "peut_elite": false, "vitesse": 150.0, "robot": true, "pieces": 20, "tireur": true, "garde_max": 8, "nom_boss": "LE FAUCHEUR", "scene_renfort": load(D + "drone.tscn")})
+
+
+## Version 3.0 : le Cratère (passager, tourelle, MÈRE, porte, laser, anneau). Images : fabriquer_monde4.py.
+func _monde4() -> void:
+	for t in ["cendres", "vaisseau", "coeur"]:
+		_tuiles(t)
+	const P := "res://jeu/images/passager.png"
+	var pa := planches("", 96, [["repos", P, 7, true, range(0, 8)], ["marche", P, 8, true, range(8, 16)], ["course", P, 12, true, range(16, 23)], ["attaque", P, 10, false, range(23, 28)], ["touche", P, 12, false, range(28, 31)], ["mort", P, 8, false, range(31, 36)]], "res://jeu/images/passager.tres")
+	_un_ennemi("passager", "passager", pa, 50, 96, 1.0, Vector2(26, 58), Vector2(20, -40), {"vie": 5, "degats": 16, "vitesse": 60.0, "vitesse_poursuite": 135.0, "portee_vue": 400.0, "delai_attaque": 1.1, "pieces": 2})
+	const TO := "res://jeu/images/tourelle.png"
+	var to := planches("", 64, [["repos", TO, 4, true, [0, 1, 2, 3]], ["marche", TO, 4, true, [0, 1, 2, 3]], ["course", TO, 4, true, [0, 1, 2, 3]], ["attaque", TO, 10, false, [4, 5, 6]], ["touche", TO, 12, false, [7, 8]], ["mort", TO, 10, false, [9, 10, 11, 9, 10, 11]]], "res://jeu/images/tourelle.tres")
+	_un_ennemi("tourelle", "tourelle", to, 32, 64, 1.15, Vector2(42, 56), Vector2(0, -26), {"vie": 6, "degats": 11, "rafale": 3, "portee_vue": 520.0, "delai_attaque": 1.9, "robot": true, "pieces": 3, "peut_elite": false})
+	const M := "res://jeu/images/mere.png"
+	var me := planches("", 192, [["repos", M, 8, true, range(0, 6)], ["marche", M, 8, true, range(0, 6)], ["course", M, 8, true, range(0, 6)], ["attaque", M, 12, false, [6, 7, 8]], ["charge", M, 14, true, [6, 7, 8]], ["touche", M, 8, true, [9, 0, 10, 3]], ["mort", M, 5, false, [11, 12, 13, 11, 12, 13, 11, 12]]], "res://jeu/images/mere.tres")
+	_un_ennemi("boss_mere", "boss_mere", me, 96, 192, 1.1, Vector2(118, 160), Vector2(0, -98), {"vie": 210, "degats": 13, "peut_elite": false, "robot": true, "pieces": 30, "nom_boss": "MÈRE", "musique": "mere"})
+	for nom in ["porte", "laser", "ancre"]:
+		var n: Node2D = {"porte": StaticBody2D, "laser": Area2D, "ancre": Node2D}[nom].new()
+		n.name = nom.capitalize()
+		n.set_script(load(S + nom + ".gd"))
+		sauver(n, D + nom + ".tscn")
 
 
 # --- Projectiles ---------------------------------------------------------------------
@@ -493,4 +544,18 @@ static func ambiance(theme_decor: String) -> CanvasLayer:
 		a.set("couleur_brume", Color(0.45, 0.95, 0.6, 0.15))
 		a.set("couleur_cendres", Color(0.7, 1.0, 0.55, 0.7))
 		a.set("braises", false)
+	elif theme_decor == "hiver":
+		a.set("couleur_brume", Color(0.75, 0.86, 1.0, 0.2))
+		a.set("braises", false)
+		a.set("meteo", "neige")
+	elif theme_decor == "cendres":
+		a.set("couleur_brume", Color(0.85, 0.72, 0.58, 0.28))
+		a.set("couleur_cendres", Color(0.85, 0.8, 0.74, 0.8))
+		a.set("meteo", "cendres")
+	elif theme_decor in ["vaisseau", "coeur"]:
+		a.set("couleur_brume", Color(0.5, 0.75, 1.0, 0.1))
+		a.set("couleur_cendres", Color(0.6, 0.85, 1.0, 0.4))
+		a.set("braises", false)
+		a.set("meteo", "aucune")
+		a.set_meta("sombre", true)  # lampe torche
 	return a

@@ -36,7 +36,7 @@ func _ramasser(corps: Node2D) -> void:
 		Genre.GRENADES:
 			if not corps.ajouter_grenades(2):
 				return
-			Sons.jouer("coeur", 0.0)
+			Sons.jouer("equipement", 0.0)
 		Genre.MUNITIONS:
 			if not corps.ajouter_munitions():
 				return

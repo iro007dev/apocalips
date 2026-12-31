@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/boss_faucheur.gd" id="1_nkvbd"]
+[ext_resource type="PackedScene" path="res://jeu/scenes/drone.tscn" id="2_0hxi2"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/robot_faucheur.tres" id="3_f50c1"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mefqi"]
+size = Vector2(44, 112)
+
+[node name="BossFaucheur" type="CharacterBody2D" unique_id=1193869413 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_nkvbd")
+scene_renfort = ExtResource("2_0hxi2")
+nom_boss = "LE FAUCHEUR"
+vie = 130
+vitesse = 150.0
+degats = 12
+tireur = true
+robot = true
+hauteur = 112.0
+pieces = 20
+garde_max = 8
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1641455354]
+position = Vector2(0, -56)
+shape = SubResource("RectangleShape2D_mefqi")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=1491914230]
+scale = Vector2(1.75, 1.75)
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=11197293]
+position = Vector2(-62, -128)
+sprite_frames = ExtResource("3_f50c1")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1480882345]
+position = Vector2(40, -36)

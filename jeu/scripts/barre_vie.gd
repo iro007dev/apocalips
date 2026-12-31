@@ -51,8 +51,8 @@ func _draw() -> void:
 	draw_rect(plein, c)
 	draw_rect(Rect2(plein.position, Vector2(plein.size.x, 5)), c.lightened(0.3))
 	draw_rect(Rect2(plein.position + Vector2(0, z.size.y - 4), Vector2(plein.size.x, 4)), c.darkened(0.3))
-	for i in range(1, 10):
-		var x := z.position.x + z.size.x * i / 10.0
+	for i in range(1, ceili(maximum / 10.0)):  # un trait tous les 10 points
+		var x := z.position.x + z.size.x * i * 10.0 / maximum
 		draw_line(Vector2(x, z.position.y), Vector2(x, z.end.y), Color(0.05, 0.04, 0.04, 0.75), 2.0)
 	var police := get_theme_default_font()
 	var txt := str(ceili(_affichee))

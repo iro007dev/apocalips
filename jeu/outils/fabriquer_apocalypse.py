@@ -35,6 +35,9 @@ T = {
  # L'aube : seulement pour la fin de l'histoire
  'aube': dict(ciel=['24304a','3d4566','6a5a7c','a8718a','dd9488','f4bd94','fde3b4'], soleil='fff4d2', loin='8a7390', moyen='554e6c', pres='2c2b42', lueur='ffd98a',
    beton=['26262e','35353f','4a4954','615f69','7a7680','96909a'], bord='d8c4b4', terre=['17161f','211f2a','2c2935','383340','4a4250'], marque='d9b05a', brique=['4a2e34','653c40','7e4c4c']),
+ # L'hiver nucléaire : monde 3
+ 'hiver': dict(ciel=['0e1430','18244c','28396c','44588f','6d86b4','a3bbd6','dce9f2'], soleil='ffffff', loin='5a7199', moyen='34466e', pres='17213f', lueur='ffc76b',
+   beton=['222a3c','303a50','44506a','5c6a86','7888a2','98a8be'], bord='eef6fc', terre=['11172a','192138','222c48','2d3959','3e4c70'], marque='7fb6d8', brique=['34304e','463f62','5a5478']),
 }
 for t in T.values():
     for k, v in t.items(): t[k] = [hx(c) for c in v] if isinstance(v, list) else hx(v)
@@ -54,6 +57,12 @@ def ciel(nom, t, rng):
         for _ in range(150):
             a, b = rng.integers(W), rng.integers(170)
             if d[b, a] > 110: im[b, a] = mel(t['ciel'][4], t['soleil'], rng.random()*.8)
+    if nom == 'hiver':  # aurore : rideaux verts et violets
+        f = im.astype(float); x = np.arange(W)/W*2*math.pi
+        for base, amp, c, force in ((92, 26, (96, 240, 190), .5), (62, 18, (170, 120, 240), .36), (128, 16, (90, 200, 230), .26)):
+            bas = base+amp*np.sin(x*2+base)+amp*.5*np.sin(x*5+base*2); h = (Y-bas[None, :]); r = np.where(h < 0, np.exp(h/46), np.exp(-h/5)); r *= (.55+.45*np.sin(x*31+3*np.sin(x*3))[None, :]*.6)
+            k = np.floor(np.clip(r*force, 0, 1)*8+np.tile(BAYER, (H//4+1, W//4+1))[:H, :W])/8; f = f*(1-k[..., None])+np.array(c)*k[..., None]
+        im = f.astype(np.uint8)
     rgba(im).save(f'{OUT}fond_{nom}_0.png')
 
 def immeuble(d, x, w, h, c, fen, rnd, base=H, lum=None, ruine=.8):
@@ -236,6 +245,18 @@ def tuiles(nom, t, seed):
     P[15] = im
     for i in range(16, 20): P[i] = dalle(debris(base(), rnd.randint(1, 3), (4, 30, 60, 60)), ligne=i in (17, 19))
     for i in range(20, 24): P[i] = debris(base(), rnd.randint(1, 3))
+    if nom == 'hiver':  # neige épaisse sur le dessus, stalactites sous les passerelles
+        for i in (0, 1, 2, 8, 9, 10, 16, 17, 18, 19):
+            a = np.array(P[i]); haut = 4 if i in (8, 9, 10) else 0; ref = a[..., 3].copy()
+            for x in range(64):
+                e = (3 if haut else 7)+int(5*nb[20, x]+3*math.sin(x*math.pi/16))
+                if ref[haut+2, x] == 0: continue
+                a[haut:haut+e, x, :3] = (238, 246, 252); a[haut+max(1, e-3):haut+e, x, :3] = (176, 202, 226); a[haut:haut+e, x, 3] = 255
+                if e > 1: a[haut+e, x, :3] = noir
+            im = Image.fromarray(a, 'RGBA'); d = ImageDraw.Draw(im)
+            if haut:
+                for x in range(6, 62, 11): l = 5+int(9*nt[x, 11]); d.polygon([(x-2, 29), (x+2, 29), (x, 29+l)], fill=(176, 212, 238)); d.line([(x-1, 29), (x-1, 29+l//2)], fill=(238, 246, 252))
+            P[i] = im
     a = Image.new('RGBA', (512, 192))
     for i, im in P.items(): a.paste(im, (i % 8*64, i//8*64))
     a.save(f'{OUT}atlas_{nom}.png')

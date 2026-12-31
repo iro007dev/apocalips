@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/boss_mere.gd" id="1_ys1a6"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/mere.tres" id="2_jgniw"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nbfct"]
+size = Vector2(118, 160)
+
+[node name="BossMere" type="CharacterBody2D" unique_id=374410147 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_ys1a6")
+nom_boss = "MÈRE"
+musique = "mere"
+vie = 210
+degats = 13
+robot = true
+hauteur = 160.0
+pieces = 30
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1064330535]
+position = Vector2(0, -80)
+shape = SubResource("RectangleShape2D_nbfct")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=634324834]
+scale = Vector2(1.1, 1.1)
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=2143736097]
+position = Vector2(-96, -192)
+sprite_frames = ExtResource("2_jgniw")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=818436714]
+position = Vector2(0, -98)

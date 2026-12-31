@@ -40,6 +40,8 @@ func _niveau(i: int) -> void:
 	for e in n.get_node("Ennemis").get_children():
 		e.free()
 	n.boss = null
+	if n.has_node("Embuscade"):  # les ennemis ne comptent pas ici, ses barrières non plus
+		n.get_node("Embuscade").free()
 	await _attendre(30)
 	Input.action_press("tirer")  # casse les caisses sur le passage
 	debout.clear()

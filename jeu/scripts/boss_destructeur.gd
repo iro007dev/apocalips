@@ -10,6 +10,8 @@ signal vaincu
 
 @export var scene_renfort: PackedScene
 @export var demi_arene := 560.0
+@export var nom_boss := "LE DESTRUCTEUR"
+@export var musique := "boss"
 
 var eveille := false
 var _vie_max := 0
@@ -20,6 +22,7 @@ var _touche_charge := false
 var _renforts_faits := false
 var _tour := 0
 var _frappe_sol := 0.0
+var _enrage := false  ## sous le quart de sa vie : tout va plus vite
 
 
 func _ready() -> void:
@@ -34,8 +37,14 @@ func reveiller() -> void:
 		return
 	eveille = true
 	_attente = 1.2
-	Sons.musique("boss")
+	Sons.musique(musique)
 	vie_boss_changee.emit(vie, _vie_max)
+
+
+## Mode Survie : l'arène n'est pas centrée sur l'endroit où le boss apparaît.
+func recentrer(milieu: float, demi: float) -> void:
+	_origine_x = milieu
+	demi_arene = demi
 
 
 func reinitialiser() -> void:
@@ -45,6 +54,12 @@ func reinitialiser() -> void:
 	_frappe_sol = 0.0
 	sonne = 0.0
 	_renforts_faits = false
+	if _enrage:
+		_enrage = false
+		_rythme /= 1.35
+		vitesse /= 1.25
+		visuel.modulate = Color.WHITE
+		_teinte = Color.WHITE
 	vie = _vie_max
 	global_position.x = _origine_x
 	velocity = Vector2.ZERO
@@ -121,7 +136,7 @@ func _decider(delta: float, joueur: JoueurSoldat, ecart: Vector2) -> void:
 		_touche_charge = false
 		_salve = 3 if furieux else 2
 		anim.play(&"charge")
-		Sons.jouer("zombie", 0.3)
+		Sons.jouer("machine", 0.08)
 	else:
 		_salve -= 1
 		_attaque = true
@@ -158,10 +173,29 @@ func prendre_degats(n: int, origine := Vector2.INF, genre := &"balle", recul := 
 		return
 	super(n, origine, genre, recul, tete)
 	vie_boss_changee.emit(maxi(vie, 0), _vie_max)
+	if vivant and not _enrage and vie * 4 <= _vie_max and not self is BossMere:
+		_enrage = true
+		_rythme *= 1.35
+		vitesse *= 1.25
+		_teinte = Color(1.6, 0.7, 0.6)
+		Partie.niveau.message("IL ENRAGE !", 1.2)
+		Partie.niveau.secouer(10.0)
+		Partie.niveau.anneau(global_position + Vector2(0, -hauteur * 0.5), 200.0, Color(1.0, 0.3, 0.2))
+		Sons.jouer("machine", 0.05)
+
+
+func lourd() -> bool:
+	return true
+
+
+## Un boss contré ne tombe pas : il perd l'initiative et un peu de sa garde.
+func etre_contre() -> void:
+	garde = maxi(garde - 3, 0)
+	prendre_degats(3, Vector2.INF, &"contre")
 
 
 func _reagir() -> void:
-	Sons.jouer("impact")
+	Sons.jouer("impact_metal")
 
 
 func _mourir() -> void:

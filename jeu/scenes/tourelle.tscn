@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/tourelle.gd" id="1_qevyi"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/tourelle.tres" id="2_uux7y"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jfrmc"]
+size = Vector2(42, 56)
+
+[node name="Tourelle" type="CharacterBody2D" unique_id=1169594878 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_qevyi")
+vie = 6
+degats = 11
+portee_vue = 520.0
+delai_attaque = 1.9
+robot = true
+hauteur = 56.0
+pieces = 3
+rafale = 3
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1373825596]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_jfrmc")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=378319201]
+scale = Vector2(1.15, 1.15)
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=1144637640]
+position = Vector2(-32, -64)
+sprite_frames = ExtResource("2_uux7y")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1110747109]
+position = Vector2(0, -26)

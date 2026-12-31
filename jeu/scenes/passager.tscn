@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/passager.gd" id="1_8f5bp"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/passager.tres" id="2_5qhom"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o732n"]
+size = Vector2(26, 58)
+
+[node name="Passager" type="CharacterBody2D" unique_id=2094187845 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_8f5bp")
+vie = 5
+vitesse = 60.0
+vitesse_poursuite = 135.0
+degats = 16
+portee_vue = 400.0
+delai_attaque = 1.1
+hauteur = 58.0
+pieces = 2
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=1422054897]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_o732n")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=802037354]
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=1679842052]
+position = Vector2(-50, -96)
+sprite_frames = ExtResource("2_5qhom")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1074181825]
+position = Vector2(20, -40)

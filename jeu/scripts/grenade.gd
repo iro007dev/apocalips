@@ -13,6 +13,8 @@ func _physics_process(delta: float) -> void:
 	if choc:
 		if choc.get_collider() is Ennemi:
 			_meche = 0.0
+		if velocity.length() > 120.0:
+			Sons.jouer("rebond", 0.15)
 		velocity = velocity.bounce(choc.get_normal()) * 0.45
 	_meche -= delta
 	if _meche <= 0.0:

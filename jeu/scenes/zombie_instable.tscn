@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://jeu/scripts/zombie_instable.gd" id="1_ktsvh"]
+[ext_resource type="SpriteFrames" path="res://jeu/images/zombie_homme.tres" id="2_7q1bm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mipgj"]
+size = Vector2(28, 58)
+
+[node name="ZombieInstable" type="CharacterBody2D" unique_id=418257667 groups=["ennemis"]]
+collision_layer = 4
+collision_mask = 24
+script = ExtResource("1_ktsvh")
+vitesse = 70.0
+vitesse_poursuite = 190.0
+degats = 10
+portee_vue = 400.0
+hauteur = 58.0
+pieces = 2
+peut_elite = false
+
+[node name="Forme" type="CollisionShape2D" parent="." unique_id=43175166]
+position = Vector2(0, -29)
+shape = SubResource("RectangleShape2D_mipgj")
+
+[node name="Visuel" type="Node2D" parent="." unique_id=331545487]
+
+[node name="Anim" type="AnimatedSprite2D" parent="Visuel" unique_id=85892973]
+position = Vector2(-50, -96)
+sprite_frames = ExtResource("2_7q1bm")
+animation = &"repos"
+centered = false
+
+[node name="Bouche" type="Marker2D" parent="Visuel" unique_id=1068439945]
+position = Vector2(20, -40)
