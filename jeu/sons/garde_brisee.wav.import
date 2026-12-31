@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://d1ygwbd2le60l"
-path="res://.godot/imported/mort.wav-970f18629714c688e276cdcbe05c1916.sample"
+uid="uid://utx6qa1ofubg"
+path="res://.godot/imported/garde_brisee.wav-2025ac23fdd6dfafdb7992783bf2f7a8.sample"
 
 [deps]
 
-source_file="res://jeu/sons/mort.wav"
-dest_files=["res://.godot/imported/mort.wav-970f18629714c688e276cdcbe05c1916.sample"]
+source_file="res://jeu/sons/garde_brisee.wav"
+dest_files=["res://.godot/imported/garde_brisee.wav-2025ac23fdd6dfafdb7992783bf2f7a8.sample"]
 
 [params]
 

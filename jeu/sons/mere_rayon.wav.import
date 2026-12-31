@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cr50vvsjbnpql"
-path="res://.godot/imported/impact.wav-6ad79233819cde6ab5c8b040199a0e10.sample"
+uid="uid://bkwiv5hryogm2"
+path="res://.godot/imported/mere_rayon.wav-bc6667d83601d6f1bc54c928e81284e5.sample"
 
 [deps]
 
-source_file="res://jeu/sons/impact.wav"
-dest_files=["res://.godot/imported/impact.wav-6ad79233819cde6ab5c8b040199a0e10.sample"]
+source_file="res://jeu/sons/mere_rayon.wav"
+dest_files=["res://.godot/imported/mere_rayon.wav-bc6667d83601d6f1bc54c928e81284e5.sample"]
 
 [params]
 
