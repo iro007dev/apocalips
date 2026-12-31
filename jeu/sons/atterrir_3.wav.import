@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://d32il83gmjn80"
-path="res://.godot/imported/explosion.wav-0e4da3aa97cdf8025ff29df1181cf6e8.sample"
+uid="uid://dvacxiy7jscgb"
+path="res://.godot/imported/atterrir_3.wav-c4817b6e50a7f23581112ef18b48ee1b.sample"
 
 [deps]
 
-source_file="res://jeu/sons/explosion.wav"
-dest_files=["res://.godot/imported/explosion.wav-0e4da3aa97cdf8025ff29df1181cf6e8.sample"]
+source_file="res://jeu/sons/atterrir_3.wav"
+dest_files=["res://.godot/imported/atterrir_3.wav-c4817b6e50a7f23581112ef18b48ee1b.sample"]
 
 [params]
 

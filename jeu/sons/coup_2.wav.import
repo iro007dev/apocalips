@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://x1ytlfuor6va"
-path="res://.godot/imported/defaite.wav-160d14434d3d1bbfb190315abc79b604.sample"
+uid="uid://dh23ungook0nq"
+path="res://.godot/imported/coup_2.wav-3bd60a324fe6c2d0175547ac4eeeca0e.sample"
 
 [deps]
 
-source_file="res://jeu/sons/defaite.wav"
-dest_files=["res://.godot/imported/defaite.wav-160d14434d3d1bbfb190315abc79b604.sample"]
+source_file="res://jeu/sons/coup_2.wav"
+dest_files=["res://.godot/imported/coup_2.wav-3bd60a324fe6c2d0175547ac4eeeca0e.sample"]
 
 [params]
 

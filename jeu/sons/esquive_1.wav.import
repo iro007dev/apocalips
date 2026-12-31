@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://ivj05lvriymo"
-path="res://.godot/imported/esquive.wav-2debccea97d38e0282872e50bbf6507f.sample"
+uid="uid://dk0jrta0syi4d"
+path="res://.godot/imported/esquive_1.wav-fe52bc55588a27a27ab04770c746ceb7.sample"
 
 [deps]
 
-source_file="res://jeu/sons/esquive.wav"
-dest_files=["res://.godot/imported/esquive.wav-2debccea97d38e0282872e50bbf6507f.sample"]
+source_file="res://jeu/sons/esquive_1.wav"
+dest_files=["res://.godot/imported/esquive_1.wav-fe52bc55588a27a27ab04770c746ceb7.sample"]
 
 [params]
 

@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://cn0j3its0xpvq"
-path="res://.godot/imported/double_saut.wav-81b86c5d06812ada3b7fbf664784a45b.sample"
+uid="uid://dsw14rftycr0i"
+path="res://.godot/imported/explosion_3.wav-b15ffdbba84bb9f19952caf750b143c9.sample"
 
 [deps]
 
-source_file="res://jeu/sons/double_saut.wav"
-dest_files=["res://.godot/imported/double_saut.wav-81b86c5d06812ada3b7fbf664784a45b.sample"]
+source_file="res://jeu/sons/explosion_3.wav"
+dest_files=["res://.godot/imported/explosion_3.wav-b15ffdbba84bb9f19952caf750b143c9.sample"]
 
 [params]
 

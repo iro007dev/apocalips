@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://dnfh7dlmrodbg"
-path="res://.godot/imported/blesse.wav-61318a1a6d3c6a84e24214b260896aae.sample"
+uid="uid://2ppxxu8iaqn7"
+path="res://.godot/imported/coup_1.wav-c946f04d74a564d2d26d53d5d019379f.sample"
 
 [deps]
 
-source_file="res://jeu/sons/blesse.wav"
-dest_files=["res://.godot/imported/blesse.wav-61318a1a6d3c6a84e24214b260896aae.sample"]
+source_file="res://jeu/sons/coup_1.wav"
+dest_files=["res://.godot/imported/coup_1.wav-c946f04d74a564d2d26d53d5d019379f.sample"]
 
 [params]
 
